@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="./manifest.json">
+<title>Meditation Attendance</title>
+<style>
+  :root {
+    --gold: #A67C2E;
+    --gold-light: #F7EFE0;
+    --navy: #111827;
+    --bg: #F8F6F0;
+    --card: #FFFFFF;
+    --green: #1B5E20;
+    --green-bg: #E8F5E9;
+    --warn: #8A5300;
+    --warn-bg: #FFF3CD;
+    --err: #B71C1C;
+    --border: #D6CEB8;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; overflow-x: hidden;
+    background: var(--bg); color: var(--navy);
+    font-size: 16px; line-height: 1.45;
+  }
+  body { padding-bottom: 95px; }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  .header {
+    background: var(--navy); color: #fff; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 4px solid var(--gold); position: sticky; top: 0; z-index: 50;
+  }
+  .brand h1 { margin: 0; font-size: 19px; color: #fff; line-height: 1.2; }
+  .brand small { color: var(--gold-light); font-size: 13px; display: block; margin-top: 2px; }
+  .header-btns { display: flex; gap: 8px; }
+  .h-btn {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1.5px solid var(--gold);
+    border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  .banner { padding: 10px 14px; font-size: 15px; font-weight: 700; display: none; align-items: center; justify-content: space-between; gap: 8px; }
+  .banner.offline { background: #FDECEA; color: var(--err); border-bottom: 1.5px solid #F5C6CB; }
+  .banner.pending { background: var(--warn-bg); color: var(--warn); border-bottom: 1.5px solid #FFE082; }
+  .banner.synced { background: var(--green-bg); color: var(--green); border-bottom: 1.5px solid #A5D6A7; }
+  .sync-btn { background: var(--navy); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+  .container { max-width: 680px; margin: 14px auto; padding: 0 12px; }
+  .card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(17,24,39,0.06);
+  }
+  #abhyasiCard { scroll-margin-top: 72px; }
+  .card-title {
+    font-size: 17px; font-weight: 800; color: var(--navy); margin: 0 0 12px;
+    border-left: 4px solid var(--gold); padding-left: 10px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media (max-width: 420px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 6px; color: #1F2937; }
+  input, select {
+    width: 100%; padding: 12px; border: 1.5px solid #94A3B8; border-radius: 9px;
+    font-size: 16px; font-weight: 600; background: #fff; color: var(--navy);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(166,124,46,0.18); }
+
+  .date-box-wrap { position: relative; }
+  .date-box-wrap input[type="date"] { position: relative; cursor: pointer; }
+  .date-box-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+  }
+
+  .prec-wrap { position: relative; }
+  .prec-btn {
+    width: 100%; padding: 11px 12px; border: 1.5px solid #94A3B8; border-radius: 9px;
+    background: #fff; color: var(--navy); font-size: 16px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
+  }
+  .prec-selected { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+  .prec-avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: var(--gold-light);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+    overflow: hidden; flex-shrink: 0; border: 1.5px solid var(--gold);
+  }
+  .prec-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .prec-menu {
+    display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 60;
+    background: #fff; border: 2px solid var(--gold); border-radius: 10px;
+    margin-top: 4px; box-shadow: 0 6px 16px rgba(0,0,0,0.16); max-height: 270px; overflow-y: auto;
+  }
+  .prec-search { position: sticky; top: 0; background: #fff; padding: 8px; border-bottom: 1.5px solid var(--border); }
+  .prec-opt {
+    display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+    cursor: pointer; border-bottom: 1px solid #E5E7EB; font-size: 15px;
+  }
+  .prec-opt:hover { background: var(--gold-light); }
+
+  .coord-box {
+    display: none; margin-top: 14px; padding: 14px;
+    border: 2px solid var(--gold); border-radius: 10px; background: #FAF7F0;
+  }
+  .total-highlight {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+    background: #F4ECD8; border: 2px solid var(--gold);
+  }
+  .total-highlight label { color: #111827; font-size: 16px; }
+  .total-highlight input { font-size: 20px; font-weight: 800; color: #111827; background: #fff; }
+  .total-note { font-size: 13px; color: #374151; margin-top: 4px; font-weight: 600; }
+
+  .search-box { margin-bottom: 10px; }
+  .list-wrap { max-height: 200px; overflow-y: auto; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; transition: max-height 0.2s ease; }
+  .list-wrap.list-tall { max-height: 380px; }
+
+  .ab-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border-bottom: 1px solid #E5E7EB; cursor: pointer;
+  }
+  .ab-item.checked { background: var(--gold-light); }
+  .ab-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--gold); flex-shrink: 0; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: var(--gold-light);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+    overflow: hidden; flex-shrink: 0; border: 1.5px solid var(--gold);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .ab-info { flex: 1; min-width: 0; }
+  .ab-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ab-sub { font-size: 13px; color: #374151; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag { background: #E5E7EB; color: var(--navy); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+
+  .add-row { display: flex; gap: 8px; }
+  .btn-gold {
+    background: var(--gold); color: #fff; border: none; padding: 12px 16px;
+    border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    background: var(--gold-light); border: 1.5px solid var(--gold); padding: 6px 10px;
+    border-radius: 18px; font-size: 14px; font-weight: 700; color: var(--navy);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .chip button { background: none; border: none; color: var(--err); font-size: 18px; font-weight: 800; cursor: pointer; padding: 0 2px; }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .p-thumb {
+    position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
+    border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; background: #F4ECD8;
+  }
+  .p-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .p-thumb button { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.8); color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 15px; cursor: pointer; }
+
+  .submit-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+    border-top: 2px solid var(--border); padding: 12px 14px; z-index: 40; display: flex; justify-content: center;
+  }
+  .btn-submit {
+    width: 100%; max-width: 656px; background: var(--navy); color: #fff;
+    border: 2.5px solid var(--gold); padding: 14px; border-radius: 10px;
+    font-size: 18px; font-weight: 800; cursor: pointer;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(17,24,39,0.72); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal {
+    background: #fff; width: 100%; max-width: 460px; border-radius: 14px;
+    padding: 18px; position: relative; max-height: 86vh; overflow-y: auto;
+    border-top: 5px solid var(--gold); font-size: 15px;
+  }
+  .close-x {
+    position: absolute; top: 10px; right: 10px; background: #DC2626; color: #FFFFFF;
+    border: 2px solid #FEE2E2; width: 44px; height: 44px; border-radius: 50%;
+    font-size: 26px; font-weight: 800; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+  }
+  .close-x:active { background: #B91C1C; transform: scale(1.06); }
+
+  .status-box { padding: 12px 14px; border-radius: 8px; font-size: 15px; font-weight: 600; margin: 12px 0; line-height: 1.45; }
+  .status-ok { background: var(--green-bg); color: var(--green); border: 1.5px solid #A5D6A7; }
+  .status-warn { background: var(--warn-bg); color: var(--warn); border: 1.5px solid #FFE082; }
+  .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .btn-wa { background: #1E9E4E; color: #fff; border: none; padding: 12px; border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-zip { background: var(--navy); color: #fff; border: none; padding: 12px; border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .hist-item { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <h1>Meditation Attendance</h1>
+    <small>100% Offline PWA App</small>
+  </div>
+  <div class="header-btns">
+    <button class="h-btn" onclick="openHistory()">History (5)</button>
+    <button class="h-btn" onclick="downloadReminderICS()">Reminder</button>
+  </div>
+</div>
+
+<div id="offlineBanner" class="banner offline">
+  <span>ऑफ़लाइन मोड — डेटा फ़ोन में सुरक्षित सेव होगा</span>
+</div>
+<div id="pendingBanner" class="banner pending">
+  <span id="pendingText">0 एंट्री Pending है — बैकग्राउंड में अपलोड होगी</span>
+  <button class="sync-btn" onclick="syncPendingQueue()">Sync Now</button>
+</div>
+<div id="syncedBanner" class="banner synced">
+  <span>सभी एंट्री सफलतापूर्वक Google Sheet में अपलोड हो गई हैं</span>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="card-title">सेशन की जानकारी</div>
+
+    <div style="margin-bottom:12px;">
+      <label>Preceptor चुनें</label>
+      <input type="hidden" id="preceptorSelect" value="">
+      <div class="prec-wrap" id="precWrap">
+        <button type="button" class="prec-btn" onclick="togglePreceptorMenu()">
+          <span class="prec-selected" id="precSelectedDisplay">-- Preceptor चुनें --</span>
+          <span>▼</span>
+        </button>
+        <div class="prec-menu" id="precMenu">
+          <div class="prec-search">
+            <input type="text" id="precSearchInput" placeholder="Preceptor खोजें..." oninput="renderPreceptors()">
+          </div>
+          <div id="precOptionsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>तारीख़ * (पिछले 3 महीने)</label>
+        <div class="date-box-wrap" onclick="openDateCalendar(document.getElementById('dateInput'))">
+          <input type="date" id="dateInput" required onclick="openDateCalendar(this)" onchange="onDateChange(); saveDraft();" oninput="enforceDateLimit();">
+        </div>
+      </div>
+      <div>
+        <label>Center *</label>
+        <select id="centerSelect" onchange="onCenterChange(); saveDraft();">
+          <option value="">-- Center चुनें --</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <label>Session Type *</label>
+        <select id="sessionType" onchange="onSessionTypeChange(); saveDraft();">
+          <option value="Sunday Satsang">Sunday Satsang</option>
+          <option value="Wednesday Satsang">Wednesday Satsang</option>
+          <option value="Follow Up Session">Follow Up Session</option>
+          <option value="One Day Meditation">One Day Meditation</option>
+          <option value="Two Days Meditation">Two Days Meditation</option>
+          <option value="Three Days Meditation">Three Days Meditation</option>
+          <option value="Home Gathering">Home Gathering</option>
+        </select>
+      </div>
+      <div>
+        <label>Session Time *</label>
+        <select id="sessionTime" onchange="saveDraft()">
+          <option value="Morning">Morning</option>
+          <option value="Afternoon">Afternoon</option>
+          <option value="Evening">Evening</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <label>Meditation Place (चुनें या नया टाइप करें)</label>
+        <input type="text" id="placeInput" list="placeDatalist" placeholder="Meditation Place टाइप करें..." oninput="onPlaceInput(); saveDraft();">
+        <datalist id="placeDatalist"></datalist>
+      </div>
+      <div id="placePinWrap" style="display:none;">
+        <label>Place Pin Code</label>
+        <input type="text" inputmode="numeric" id="placePinInput" maxlength="6" placeholder="6 अंक का पिन कोड" oninput="this.value=this.value.replace(/\D/g,''); saveDraft();">
+      </div>
+    </div>
+
+    <div id="coordinatorSection" class="coord-box">
+      <div class="card-title" style="margin-bottom:10px;">Coordinator Details</div>
+      <label>Coordinator Name (खोजें और + Add दबाएँ)</label>
+      <div class="add-row">
+        <input type="text" id="coordNameInput" list="coordNameList" placeholder="Coordinator नाम खोजें..." oninput="autoFillCoordinatorByName(); saveDraft();">
+        <datalist id="coordNameList"></datalist>
+        <button type="button" class="btn-gold" onclick="addCoordinator()">+ Add</button>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label>HFN ID</label>
+          <input type="text" id="coordHfnIdInput" list="coordIdList" placeholder="HFN ID खोजें..." oninput="autoFillCoordinatorById(); saveDraft();">
+          <datalist id="coordIdList"></datalist>
+        </div>
+        <div>
+          <label>Mobile Number</label>
+          <input type="tel" id="coordMobileInput" maxlength="10" placeholder="10 अंक का मोबाइल" oninput="saveDraft()">
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label>Pin Code</label>
+        <input type="text" inputmode="numeric" id="coordPinInput" maxlength="6" placeholder="6 अंक का पिन कोड" oninput="this.value=this.value.replace(/\D/g,''); saveDraft();">
+      </div>
+      <div id="coordChips" class="chips"></div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1.5px dashed var(--gold);">
+        <label>Volunteer / Preceptor</label>
+        <div class="prec-wrap" id="volWrap">
+          <div class="add-row">
+            <input type="text" id="volSearchInput" placeholder="Preceptor या Abhyasi खोजें..." onfocus="openVolMenu()" oninput="renderVolOptions()">
+            <button type="button" class="btn-gold" onclick="addManualVolunteer()">+ Add</button>
+          </div>
+          <div class="prec-menu" id="volMenu"><div id="volOptionsList"></div></div>
+        </div>
+        <div id="volChips" class="chips"></div>
+      </div>
+    </div>
+
+    <div id="threeDaysParticipantWrap" style="display:none; margin-top:12px;">
+      <label id="multiDayLabel">Day-wise Participants *</label>
+      <div class="grid-3">
+        <div>
+          <label style="font-size:13px;">1st Day</label>
+          <input type="text" inputmode="numeric" id="partDay1" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 1000); updateMultiDayTotal(); saveDraft();">
+        </div>
+        <div>
+          <label style="font-size:13px;">2nd Day</label>
+          <input type="text" inputmode="numeric" id="partDay2" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 1000); updateMultiDayTotal(); saveDraft();">
+        </div>
+        <div id="day3Box">
+          <label style="font-size:13px;">3rd Day</label>
+          <input type="text" inputmode="numeric" id="partDay3" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 1000); updateMultiDayTotal(); saveDraft();">
+        </div>
+      </div>
+    </div>
+
+    <div class="total-highlight">
+      <label>Total Participants (सभी को जोड़कर) *</label>
+      <input type="text" inputmode="numeric" id="totalAbhyasi" maxlength="4" placeholder="0"
+             oninput="cleanDigitInput(this, 3000); onManualTotalInput(); saveDraft();">
+      <div class="total-note" id="totalBreakdown">Preceptor, Coordinator, Volunteer और Abhyasi अपने-आप जुड़ेंगे</div>
+    </div>
+  </div>
+
+  <div class="card" id="abhyasiCard">
+    <div class="card-title">अभ्यासी चुनें (<span id="selectedCount">0</span> चुने गए)</div>
+    <input type="text" id="searchInput" class="search-box"
+           placeholder="नाम, हिंदी नाम या ID के आखिरी 3 अंक खोजें..."
+           onfocus="scrollAbhyasiToTop()"
+           oninput="scrollAbhyasiToTop(); renderAbhyasiList();">
+    <div id="abhyasiList" class="list-wrap">
+      <div style="padding:14px; text-align:center; color:#4B5563;">लिस्ट लोड हो रही है...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">+ Add New अभ्यासी (<span id="newCount">0</span> / 200)</div>
+    <div class="add-row">
+      <input type="text" id="newNameInput" placeholder="नया नाम लिखें (कम से कम 3 अक्षर)" oninput="onNewAbhyasiNameInput()">
+      <button class="btn-gold" type="button" onclick="addNewAbhyasi()">+ Add</button>
+    </div>
+    <div id="newCenterWrap" style="display:none; margin-top:8px;">
+      <label style="font-size:14px;">New Abhyasi Center (चुनें या टाइप करें)</label>
+      <input type="text" id="newAbhyasiCenterInput" list="newCenterList" placeholder="Center का नाम लिखें...">
+      <datalist id="newCenterList"></datalist>
+    </div>
+    <div id="newError" style="color:var(--err); font-size:14px; font-weight:600; margin-top:6px;"></div>
+    <div id="newChips" class="chips"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Event Photos & PDF (अधिकतम 4 फ़ाइलें, 10 MB तक)</div>
+    <input type="file" id="photoInput" accept="image/*,application/pdf" multiple onchange="handlePhotos(this.files)">
+    <div id="photoStatus" style="font-size:14px; color:#374151; font-weight:600; margin-top:6px;"></div>
+    <div id="photoGrid" class="photo-grid"></div>
+  </div>
+</div>
+
+<div class="submit-bar">
+  <button id="submitBtn" class="btn-submit" onclick="submitForm()">अटेंडेंस सेव करें</button>
+</div>
+
+<div id="thanksModal" class="modal-bg">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal('thanksModal')">×</button>
+    <h3 style="margin:0 0 8px; font-size:20px; color:var(--navy);">धन्यवाद!</h3>
+    <div id="thanksStatusBox" class="status-box"></div>
+    <div id="thanksSummary" style="font-size:15px; color:#1F2937; line-height:1.6;"></div>
+    <div class="action-btns">
+      <button class="btn-wa" onclick="shareEntry(currentFinishedEntry)">WhatsApp Share</button>
+      <button class="btn-zip" onclick="downloadZipPack(currentFinishedEntry)">Download File</button>
+    </div>
+  </div>
+</div>
+
+<div id="historyModal" class="modal-bg">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal('historyModal')">×</button>
+    <h3 style="margin:0 0 12px; font-size:19px; color:var(--navy);">पिछली एंट्री (आखिरी 5)</h3>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxMln2GPGsPWz-EfUFyCkK3LrTVq0RYK9nLRvI-zq0NoYrlkl3TyRR9efFdJ2u7-a0EfA/exec";
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+const LS_MASTER = "hfn_pwa_master_v1";
+const LS_DRAFT = "hfn_pwa_draft_v1";
+const DB_NAME = "hfn_pwa_db_v1";
+
+let masterData = { abhyasis: [], preceptors: [], centers: [], placesByCenter: {} };
+let selectedIds = new Set();
+let newAbhyasis = [];
+let selectedCoordinators = [];
+let selectedVolunteers = [];
+let compressedPhotos = [];
+let currentFinishedEntry = null;
+let isSyncing = false;
+let manualTotalTouched = false;
+
+function maskId(id) {
+  if (!id) return "";
+  const s = String(id).trim();
+  if (s.length <= 3) return "***";
+  if (s.length <= 5) return s.substring(0, 2) + "**" + s.substring(s.length - 2);
+  return s.substring(0, 2) + "****" + s.substring(s.length - 3);
+}
+
+function cleanDigitInput(el, maxVal) {
+  el.value = el.value.replace(/\D/g, "");
+  if (el.value !== "" && Number(el.value) > maxVal) {
+    el.value = String(maxVal);
+    alert("अधिकतम मान " + maxVal + " हो सकता है।");
+  }
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains("pending")) db.createObjectStore("pending", { keyPath: "entryId" });
+      if (!db.objectStoreNames.contains("history")) db.createObjectStore("history", { keyPath: "entryId" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbPut(store, obj) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).put(obj);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbGetAll(store) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readonly");
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => res(req.result || []);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function dbDelete(store, key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+window.addEventListener("load", async () => {
+  setDateLimits();
+  updateOnlineUI();
+  loadCachedMaster();
+  loadDraft();
+  onSessionTypeChange();
+  onPlaceInput();
+  recalcAutoTotal();
+  await updatePendingBanner();
+
+  if (navigator.onLine) {
+    fetchMasterFromServer();
+    syncPendingQueue();
+  }
+});
+
+window.addEventListener("online", () => {
+  updateOnlineUI();
+  fetchMasterFromServer();
+  syncPendingQueue();
+});
+window.addEventListener("offline", updateOnlineUI);
+
+function updateOnlineUI() {
+  document.getElementById("offlineBanner").style.display = navigator.onLine ? "none" : "flex";
+}
+
+function openDateCalendar(input) {
+  if (input && typeof input.showPicker === "function") {
+    try { input.showPicker(); } catch (e) {}
+  }
+}
+
+function setDateLimits() {
+  const dIn = document.getElementById("dateInput");
+  const today = new Date();
+  const minDate = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
+  const fmt = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  dIn.max = fmt(today);
+  dIn.min = fmt(minDate);
+  if (!dIn.value) dIn.value = fmt(today);
+  onDateChange();
+}
+
+function enforceDateLimit() {
+  const dIn = document.getElementById("dateInput");
+  if (!dIn.value) return;
+  if (dIn.max && dIn.value > dIn.max) {
+    dIn.value = dIn.max;
+    alert("भविष्य की तारीख़ नहीं चुनी जा सकती।");
+  } else if (dIn.min && dIn.value < dIn.min) {
+    dIn.value = dIn.min;
+    alert("केवल पिछले 3 महीने की तारीख़ ही मान्य है।");
+  }
+}
+
+function onDateChange() {
+  enforceDateLimit();
+  const val = document.getElementById("dateInput").value;
+  if (!val) return;
+  const day = new Date(val + "T00:00:00").getDay();
+  if (day === 3) {
+    document.getElementById("sessionType").value = "Wednesday Satsang";
+    document.getElementById("sessionTime").value = "Evening";
+  } else {
+    if (day === 0) document.getElementById("sessionType").value = "Sunday Satsang";
+    document.getElementById("sessionTime").value = "Morning";
+  }
+  onSessionTypeChange();
+}
+
+function onPlaceInput() {
+  const val = document.getElementById("placeInput").value.trim();
+  const center = document.getElementById("centerSelect").value;
+  const pinWrap = document.getElementById("placePinWrap");
+  if (!val) {
+    pinWrap.style.display = "none";
+    document.getElementById("placePinInput").value = "";
+    return;
+  }
+  const savedPlaces = (masterData.placesByCenter && masterData.placesByCenter[center]) ? masterData.placesByCenter[center] : [];
+  const existsInList = savedPlaces.some(p => p.trim().toLowerCase() === val.toLowerCase());
+  if (existsInList) {
+    pinWrap.style.display = "none";
+    document.getElementById("placePinInput").value = "";
+  } else {
+    pinWrap.style.display = "block";
+  }
+}
+
+function scrollAbhyasiToTop() {
+  const card = document.getElementById("abhyasiCard");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function onManualTotalInput() {
+  manualTotalTouched = (document.getElementById("totalAbhyasi").value.trim() !== "");
+}
+
+function recalcAutoTotal() {
+  const sType = document.getElementById("sessionType").value;
+  const isTwoDay = (sType === "Two Days Meditation");
+  const isThreeDay = (sType === "Three Days Meditation");
+
+  const precCount = document.getElementById("preceptorSelect").value.trim() ? 1 : 0;
+  const coordCount = selectedCoordinators.length;
+  const volCount = selectedVolunteers.length;
+  const abhCount = selectedIds.size + newAbhyasis.length;
+  const peopleTotal = precCount + coordCount + volCount + abhCount;
+  const noteEl = document.getElementById("totalBreakdown");
+
+  if (isTwoDay || isThreeDay) {
+    const d1 = Number(document.getElementById("partDay1").value || 0);
+    const d2 = Number(document.getElementById("partDay2").value || 0);
+    const d3 = isThreeDay ? Number(document.getElementById("partDay3").value || 0) : 0;
+    const daySum = d1 + d2 + d3;
+    const finalSum = daySum > 0 ? daySum : peopleTotal;
+    if (!manualTotalTouched || daySum > 0) document.getElementById("totalAbhyasi").value = finalSum;
+    noteEl.textContent = isThreeDay
+      ? `1st Day (${d1}) + 2nd Day (${d2}) + 3rd Day (${d3}) | जुड़े लोग: ${peopleTotal}`
+      : `1st Day (${d1}) + 2nd Day (${d2}) | जुड़े लोग: ${peopleTotal}`;
+  } else {
+    if (!manualTotalTouched) document.getElementById("totalAbhyasi").value = peopleTotal;
+    const parts = [];
+    if (precCount) parts.push(`Preceptor: ${precCount}`);
+    if (coordCount) parts.push(`Coordinator: ${coordCount}`);
+    if (volCount) parts.push(`Volunteer: ${volCount}`);
+    if (abhCount) parts.push(`Abhyasi: ${abhCount}`);
+    noteEl.textContent = parts.length ? parts.join(" + ") : "Preceptor, Coordinator, Volunteer और Abhyasi अपने-आप जुड़ेंगे";
+  }
+}
+
+function updateMultiDayTotal() { manualTotalTouched = false; recalcAutoTotal(); }
+
+function onSessionTypeChange() {
+  const sType = document.getElementById("sessionType").value;
+  document.getElementById("sessionTime").value = (sType === "Wednesday Satsang") ? "Evening" : "Morning";
+
+  const tallTypes = ["Sunday Satsang", "Wednesday Satsang", "Follow Up Session"];
+  const listWrap = document.getElementById("abhyasiList");
+  if (listWrap) {
+    if (tallTypes.includes(sType)) listWrap.classList.add("list-tall");
+    else listWrap.classList.remove("list-tall");
+  }
+
+  const coordTypes = ["One Day Meditation", "Two Days Meditation", "Three Days Meditation", "Home Gathering", "Follow Up Session"];
+  document.getElementById("coordinatorSection").style.display = coordTypes.includes(sType) ? "block" : "none";
+
+  const isTwoDay = (sType === "Two Days Meditation");
+  const isThreeDay = (sType === "Three Days Meditation");
+  document.getElementById("threeDaysParticipantWrap").style.display = (isTwoDay || isThreeDay) ? "block" : "none";
+  document.getElementById("day3Box").style.display = isThreeDay ? "block" : "none";
+  if (isTwoDay) document.getElementById("partDay3").value = "";
+  recalcAutoTotal();
+}
+
+function populateCoordinatorLists() {
+  const people = [...(masterData.preceptors || []), ...(masterData.abhyasis || [])];
+  document.getElementById("coordNameList").innerHTML = people.map(p => `<option value="${p.name}"></option>`).join("");
+  document.getElementById("coordIdList").innerHTML = people.filter(p => p.id).map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+}
+
+function autoFillCoordinatorByName() {
+  const val = document.getElementById("coordNameInput").value.trim().toLowerCase();
+  const found = [...(masterData.preceptors || []), ...(masterData.abhyasis || [])].find(p => (p.name || "").toLowerCase() === val);
+  if (found) {
+    document.getElementById("coordHfnIdInput").value = found.id || "";
+    if (found.mobile) document.getElementById("coordMobileInput").value = found.mobile;
+  }
+}
+
+function autoFillCoordinatorById() {
+  const val = document.getElementById("coordHfnIdInput").value.trim().toLowerCase();
+  const found = [...(masterData.preceptors || []), ...(masterData.abhyasis || [])].find(p => (p.id || "").toLowerCase() === val);
+  if (found) {
+    document.getElementById("coordNameInput").value = found.name || "";
+    if (found.mobile) document.getElementById("coordMobileInput").value = found.mobile;
+  }
+}
+
+function addCoordinator() {
+  const name = document.getElementById("coordNameInput").value.trim();
+  if (!name) return alert("कृपया Coordinator का नाम लिखें।");
+  if (!selectedCoordinators.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    selectedCoordinators.push({
+      name,
+      hfnId: document.getElementById("coordHfnIdInput").value.trim(),
+      mobile: document.getElementById("coordMobileInput").value.trim(),
+      pin: document.getElementById("coordPinInput").value.trim()
+    });
+  }
+  ["coordNameInput", "coordHfnIdInput", "coordMobileInput", "coordPinInput"].forEach(id => document.getElementById(id).value = "");
+  renderCoordChips();
+  manualTotalTouched = false;
+  recalcAutoTotal();
+  saveDraft();
+}
+
+function removeCoordinator(idx) { selectedCoordinators.splice(idx, 1); renderCoordChips(); manualTotalTouched = false; recalcAutoTotal(); saveDraft(); }
+function renderCoordChips() {
+  document.getElementById("coordChips").innerHTML = selectedCoordinators.map((c, i) => {
+    const extra = [c.hfnId, c.mobile, c.pin].filter(Boolean).join(" | ");
+    return `<span class="chip">Coordinator: ${c.name}${extra ? " (" + extra + ")" : ""} <button type="button" onclick="removeCoordinator(${i})">×</button></span>`;
+  }).join("");
+}
+
+function openVolMenu() { document.getElementById("volMenu").style.display = "block"; renderVolOptions(); }
+function renderVolOptions() {
+  const q = (document.getElementById("volSearchInput").value || "").trim().toLowerCase();
+  const center = document.getElementById("centerSelect").value;
+  const mainPreceptor = (document.getElementById("preceptorSelect").value || "").trim().toLowerCase();
+  const listEl = document.getElementById("volOptionsList");
+  const alreadyVolLower = selectedVolunteers.map(v => v.toLowerCase());
+
+  let precs = (masterData.preceptors || []).filter(p => {
+    const pName = (p.name || "").trim().toLowerCase();
+    if (!pName || (mainPreceptor && pName === mainPreceptor) || alreadyVolLower.some(v => v.startsWith(pName))) return false;
+    return !q || pName.includes(q) || (p.nameHi || "").toLowerCase().includes(q);
+  }).slice(0, 4);
+
+  let abhs = (masterData.abhyasis || []).filter(a => {
+    const aName = (a.name || "").trim().toLowerCase();
+    if (alreadyVolLower.some(v => v.startsWith(aName))) return false;
+    return (!center || a.center === center) && (!q || aName.includes(q) || (a.nameHi || "").toLowerCase().includes(q));
+  }).slice(0, 40);
+
+  let html = "";
+  if (precs.length) {
+    html += `<div style="padding:6px 10px; font-size:13px; font-weight:800; background:#F4ECD8;">Preceptors</div>`;
+    html += precs.map(p => `<div class="prec-opt" onclick="addVolunteerItem('${(p.name + ' (Preceptor)').replace(/'/g,"\\'")}')"><b>${p.name}</b> <span class="tag">${p.center || '-'}</span></div>`).join("");
+  }
+  if (abhs.length) {
+    html += `<div style="padding:6px 10px; font-size:13px; font-weight:800; background:#E5E7EB;">Abhyasis</div>`;
+    html += abhs.map(a => `<div class="prec-opt" onclick="addVolunteerItem('${(a.name + ' (Volunteer)').replace(/'/g,"\\'")}')"><b>${a.name}</b> <span class="tag">${a.center || '-'}</span></div>`).join("");
+  }
+  listEl.innerHTML = html || `<div style="padding:12px; text-align:center; color:#4B5563;">कोई नाम नहीं मिला</div>`;
+}
+
+function addVolunteerItem(label) {
+  if (label && !selectedVolunteers.includes(label)) {
+    selectedVolunteers.push(label);
+    renderVolChips();
+    manualTotalTouched = false;
+    recalcAutoTotal();
+    saveDraft();
+  }
+  document.getElementById("volSearchInput").value = "";
+  document.getElementById("volMenu").style.display = "none";
+}
+function addManualVolunteer() {
+  const val = document.getElementById("volSearchInput").value.trim();
+  if (!val) return alert("कृपया Volunteer का नाम लिखें।");
+  addVolunteerItem(val);
+}
+function removeVolunteer(idx) { selectedVolunteers.splice(idx, 1); renderVolChips(); manualTotalTouched = false; recalcAutoTotal(); saveDraft(); }
+function renderVolChips() {
+  document.getElementById("volChips").innerHTML = selectedVolunteers.map((v, i) => `<span class="chip">${v} <button type="button" onclick="removeVolunteer(${i})">×</button></span>`).join("");
+}
+
+function togglePreceptorMenu() {
+  const menu = document.getElementById("precMenu");
+  const isOpen = menu.style.display === "block";
+  menu.style.display = isOpen ? "none" : "block";
+  if (!isOpen) { renderPreceptors(); setTimeout(() => document.getElementById("precSearchInput").focus(), 50); }
+}
+
+document.addEventListener("click", (e) => {
+  if (!document.getElementById("precWrap").contains(e.target)) document.getElementById("precMenu").style.display = "none";
+  if (!document.getElementById("volWrap").contains(e.target)) document.getElementById("volMenu").style.display = "none";
+});
+
+function renderPreceptors() {
+  const q = (document.getElementById("precSearchInput").value || "").trim().toLowerCase();
+  let list = (masterData.preceptors || []).filter(p => !q || (p.name || "").toLowerCase().includes(q) || (p.nameHi || "").toLowerCase().includes(q) || (p.center || "").toLowerCase().includes(q));
+  let html = `<div class="prec-opt" onclick="selectPreceptor('', '', '')"><span>-- Preceptor चुनें --</span></div>`;
+  html += list.map(p => {
+    const ini = (p.name || "P").charAt(0).toUpperCase();
+    const img = p.photo ? `<img src="${p.photo}" onerror="this.remove()">` : ini;
+    return `<div class="prec-opt" onclick="selectPreceptor('${(p.name||"").replace(/'/g,"\\'")}','${(p.center||"").replace(/'/g,"\\'")}','${(p.photo||"").replace(/'/g,"\\'")}')">
+      <div class="prec-avatar">${img}</div>
+      <div><div style="font-weight:700;">${p.name} ${p.nameHi ? '• ' + p.nameHi : ''}</div><div style="font-size:13px; color:#374151;">Center: ${p.center || '-'}</div></div>
+    </div>`;
+  }).join("");
+  document.getElementById("precOptionsList").innerHTML = html;
+}
+
+function selectPreceptor(name, center, photo, skipCenterAuto) {
+  document.getElementById("preceptorSelect").value = name;
+  const disp = document.getElementById("precSelectedDisplay");
+  if (!name) disp.innerHTML = "-- Preceptor चुनें --";
+  else {
+    const img = photo ? `<img src="${photo}" onerror="this.remove()">` : name.charAt(0).toUpperCase();
+    disp.innerHTML = `<div class="prec-avatar">${img}</div><span>${name}</span>`;
+  }
+  document.getElementById("precMenu").style.display = "none";
+  if (!skipCenterAuto && center) {
+    const cSel = document.getElementById("centerSelect");
+    if (Array.from(cSel.options).some(o => o.value === center)) { cSel.value = center; onCenterChange(); }
+  }
+  manualTotalTouched = false;
+  recalcAutoTotal();
+  saveDraft();
+}
+
+function loadCachedMaster() {
+  try {
+    const raw = localStorage.getItem(LS_MASTER);
+    if (raw) { masterData = JSON.parse(raw); applyMasterData(); }
+  } catch (e) {}
+}
+
+async function fetchMasterFromServer() {
+  if (!API_URL || API_URL.includes("PASTE_YOUR")) return;
+  try {
+    const res = await fetch(API_URL + "?action=getData");
+    const data = await res.json();
+    if (data && data.abhyasis) {
+      masterData = data;
+      localStorage.setItem(LS_MASTER, JSON.stringify(data));
+      applyMasterData();
+    }
+  } catch (e) {}
+}
+
+function applyMasterData() {
+  populateCenters();
+  populatePlacesByCenter();
+  renderPreceptors();
+  renderAbhyasiList();
+  populateCoordinatorLists();
+}
+
+function populateCenters() {
+  const sel = document.getElementById("centerSelect");
+  const cur = sel.value;
+  const centers = masterData.centers || [];
+  sel.innerHTML = '<option value="">-- Center चुनें --</option>' + centers.map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("newCenterList").innerHTML = centers.map(c => `<option value="${c}"></option>`).join("");
+  if (cur) sel.value = cur;
+}
+
+function onCenterChange() { populatePlacesByCenter(); onPlaceInput(); renderAbhyasiList(); }
+
+function populatePlacesByCenter() {
+  const center = document.getElementById("centerSelect").value;
+  const places = (masterData.placesByCenter && masterData.placesByCenter[center]) ? masterData.placesByCenter[center] : [];
+  document.getElementById("placeDatalist").innerHTML = places.map(p => `<option value="${p}"></option>`).join("");
+}
+
+function renderAbhyasiList() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const center = document.getElementById("centerSelect").value;
+  const wrap = document.getElementById("abhyasiList");
+
+  let list = masterData.abhyasis || [];
+  if (center && !q) list = list.filter(a => a.center === center);
+  if (q) {
+    list = list.filter(a => (a.name || "").toLowerCase().includes(q) || (a.nameHi || "").toLowerCase().includes(q) || String(a.id || "").toLowerCase().includes(q));
+  }
+  if (!list.length) {
+    wrap.innerHTML = '<div style="padding:14px; text-align:center; color:#4B5563;">कोई अभ्यासी नहीं मिला</div>';
+    return;
+  }
+  wrap.innerHTML = list.slice(0, 150).map(a => {
+    const isChecked = selectedIds.has(a.id);
+    const av = a.photo ? `<img src="${a.photo}" onerror="this.remove()">` : (a.name || "A").charAt(0).toUpperCase();
+    const safeId = a.id.replace(/'/g, "\\'");
+    return `<div class="ab-item ${isChecked ? 'checked' : ''}" onclick="toggleAbhyasi('${safeId}')">
+      <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleAbhyasi('${safeId}')">
+      <div class="avatar">${av}</div>
+      <div class="ab-info">
+        <div class="ab-name">${a.name} ${a.nameHi ? '• ' + a.nameHi : ''}</div>
+        <div class="ab-sub"><span>ID: ${maskId(a.id)}</span><span class="tag">${a.center || '-'}</span></div>
+      </div>
+    </div>`;
+  }).join("");
+  updateCounts();
+}
+
+function toggleAbhyasi(id) {
+  if (selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+  renderAbhyasiList();
+  manualTotalTouched = false;
+  recalcAutoTotal();
+  saveDraft();
+}
+
+function updateCounts() {
+  document.getElementById("selectedCount").textContent = selectedIds.size;
+  document.getElementById("newCount").textContent = newAbhyasis.length;
+}
+
+function onNewAbhyasiNameInput() {
+  const val = document.getElementById("newNameInput").value.trim();
+  const cWrap = document.getElementById("newCenterWrap");
+  const cIn = document.getElementById("newAbhyasiCenterInput");
+  if (val.length > 0) {
+    cWrap.style.display = "block";
+    if (!cIn.value.trim()) cIn.value = document.getElementById("centerSelect").value || "";
+  } else cWrap.style.display = "none";
+}
+
+function addNewAbhyasi() {
+  const inp = document.getElementById("newNameInput");
+  const cIn = document.getElementById("newAbhyasiCenterInput");
+  const err = document.getElementById("newError");
+  const name = inp.value.trim();
+  const cVal = cIn.value.trim();
+  err.textContent = "";
+
+  if (newAbhyasis.length >= 200) return err.textContent = "अधिकतम 200 नए नाम ही जोड़े जा सकते हैं।";
+  if (name.length < 3) return err.textContent = "नाम कम से कम 3 अक्षरों का होना चाहिए।";
+  if (/[0-9\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(name)) return err.textContent = "नाम में नंबर या इमोजी मान्य नहीं हैं।";
+
+  newAbhyasis.push(cVal ? `${name} (${cVal})` : name);
+  inp.value = ""; cIn.value = "";
+  document.getElementById("newCenterWrap").style.display = "none";
+  renderNewChips();
+  manualTotalTouched = false;
+  recalcAutoTotal();
+  saveDraft();
+}
+
+function removeNewAbhyasi(idx) { newAbhyasis.splice(idx, 1); renderNewChips(); manualTotalTouched = false; recalcAutoTotal(); saveDraft(); }
+function renderNewChips() {
+  document.getElementById("newChips").innerHTML = newAbhyasis.map((n, i) => `<span class="chip">${n} <button type="button" onclick="removeNewAbhyasi(${i})">×</button></span>`).join("");
+  updateCounts();
+}
+
+async function handlePhotos(files) {
+  const status = document.getElementById("photoStatus");
+  for (const f of Array.from(files || [])) {
+    if (compressedPhotos.length >= 4) { status.textContent = "अधिकतम 4 फ़ाइलें ही चुनी जा सकती हैं।"; break; }
+    if (f.size > 10 * 1024 * 1024) { alert(f.name + " 10 MB से बड़ी है।"); continue; }
+    if (f.type === "application/pdf") {
+      status.textContent = "PDF लोड हो रही है...";
+      compressedPhotos.push(await readPdfAsBase64(f));
+    } else if (f.type.startsWith("image/")) {
+      status.textContent = "फ़ोटो कम्प्रैस हो रही है...";
+      compressedPhotos.push(await compressImage2G(f));
+    }
+  }
+  document.getElementById("photoInput").value = "";
+  status.textContent = compressedPhotos.length ? (compressedPhotos.length + " फ़ाइल तैयार हैं") : "";
+  renderPhotos();
+}
+
+function readPdfAsBase64(file) {
+  return new Promise((resolve) => {
+    const r = new FileReader();
+    r.onload = (e) => resolve({ name: file.name || ("doc_" + Date.now() + ".pdf"), dataUrl: e.target.result, base64: e.target.result.split(",")[1], mime: "application/pdf", isPdf: true });
+    r.readAsDataURL(file);
+  });
+}
+
+function compressImage2G(file) {
+  return new Promise((resolve) => {
+    const r = new FileReader();
+    r.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        const MAX = 1280;
+        let w = img.width, h = img.height;
+        if (w > h && w > MAX) { h *= MAX / w; w = MAX; }
+        else if (h > MAX) { w *= MAX / h; h = MAX; }
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = c.toDataURL("image/jpeg", 0.72);
+        resolve({ name: "photo_" + Date.now() + ".jpg", dataUrl, base64: dataUrl.split(",")[1], mime: "image/jpeg", isPdf: false });
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+function renderPhotos() {
+  document.getElementById("photoGrid").innerHTML = compressedPhotos.map((p, i) => `
+    <div class="p-thumb">
+      ${p.isPdf ? `<div style="text-align:center; font-size:12px; font-weight:800; color:#B71C1C;">PDF</div>` : `<img src="${p.dataUrl}">`}
+      <button type="button" onclick="compressedPhotos.splice(${i},1); renderPhotos();">×</button>
+    </div>`).join("");
+}
+
+function saveDraft() {
+  localStorage.setItem(LS_DRAFT, JSON.stringify({
+    dateIso: document.getElementById("dateInput").value,
+    sessionTime: document.getElementById("sessionTime").value,
+    sessionType: document.getElementById("sessionType").value,
+    center: document.getElementById("centerSelect").value,
+    place: document.getElementById("placeInput").value,
+    placePin: document.getElementById("placePinInput").value,
+    preceptor: document.getElementById("preceptorSelect").value,
+    coordinators: selectedCoordinators,
+    volunteers: selectedVolunteers,
+    totalAbhyasi: document.getElementById("totalAbhyasi").value,
+    day1: document.getElementById("partDay1").value,
+    day2: document.getElementById("partDay2").value,
+    day3: document.getElementById("partDay3").value,
+    selectedIds: Array.from(selectedIds),
+    newAbhyasis
+  }));
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(LS_DRAFT);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.dateIso) document.getElementById("dateInput").value = d.dateIso;
+    if (d.sessionType) document.getElementById("sessionType").value = d.sessionType;
+    if (d.sessionTime) document.getElementById("sessionTime").value = d.sessionTime;
+    if (d.center) document.getElementById("centerSelect").value = d.center;
+    populatePlacesByCenter();
+    if (d.place) document.getElementById("placeInput").value = d.place;
+    if (d.placePin) document.getElementById("placePinInput").value = d.placePin;
+    onPlaceInput();
+    if (d.preceptor) {
+      const f = (masterData.preceptors || []).find(p => p.name === d.preceptor);
+      selectPreceptor(d.preceptor, f ? f.center : "", f ? f.photo : "", true);
+    }
+    selectedCoordinators = d.coordinators || [];
+    selectedVolunteers = d.volunteers || [];
+    if (d.day1) document.getElementById("partDay1").value = d.day1;
+    if (d.day2) document.getElementById("partDay2").value = d.day2;
+    if (d.day3) document.getElementById("partDay3").value = d.day3;
+    if (d.totalAbhyasi) document.getElementById("totalAbhyasi").value = d.totalAbhyasi;
+    selectedIds = new Set(d.selectedIds || []);
+    newAbhyasis = d.newAbhyasis || [];
+    renderCoordChips(); renderVolChips(); renderNewChips(); renderAbhyasiList();
+  } catch (e) {}
+}
+
+function clearFormAfterSubmit() {
+  selectedIds.clear(); newAbhyasis = []; selectedCoordinators = []; selectedVolunteers = []; compressedPhotos = []; manualTotalTouched = false;
+  ["totalAbhyasi", "partDay1", "partDay2", "partDay3", "searchInput", "coordNameInput", "coordHfnIdInput", "coordMobileInput", "coordPinInput", "volSearchInput", "placePinInput", "newNameInput", "newAbhyasiCenterInput"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = "";
+  });
+  document.getElementById("newCenterWrap").style.display = "none";
+  onPlaceInput();
+  localStorage.removeItem(LS_DRAFT);
+  renderCoordChips(); renderVolChips(); renderNewChips(); renderPhotos(); renderAbhyasiList(); recalcAutoTotal();
+}
+
+async function submitForm() {
+  enforceDateLimit();
+  const center = document.getElementById("centerSelect").value;
+  const dateIso = document.getElementById("dateInput").value;
+  const sessionType = document.getElementById("sessionType").value;
+  if (!center) return alert("कृपया Center चुनें।");
+  if (!dateIso) return alert("कृपया तारीख़ चुनें।");
+
+  const finalCoords = [...selectedCoordinators];
+  const pendingCoord = document.getElementById("coordNameInput").value.trim();
+  if (pendingCoord && !finalCoords.some(c => c.name.toLowerCase() === pendingCoord.toLowerCase())) {
+    finalCoords.push({
+      name: pendingCoord,
+      hfnId: document.getElementById("coordHfnIdInput").value.trim(),
+      mobile: document.getElementById("coordMobileInput").value.trim(),
+      pin: document.getElementById("coordPinInput").value.trim()
+    });
+  }
+
+  const presentReal = [];
+  selectedIds.forEach(id => {
+    const a = (masterData.abhyasis || []).find(x => x.id === id);
+    if (a) presentReal.push(a.id + " - " + a.name);
+  });
+
+  const entry = {
+    entryId: "ENT_" + Date.now() + "_" + Math.floor(Math.random()*1000),
+    dateIso,
+    sessionTime: document.getElementById("sessionTime").value,
+    sessionType,
+    center,
+    meditationPlace: document.getElementById("placeInput").value.trim(),
+    placePinCode: document.getElementById("placePinInput").value.trim(),
+    preceptor: document.getElementById("preceptorSelect").value,
+    coordinatorName: finalCoords.map(c => c.name).join(", "),
+    coordinatorHfnId: finalCoords.map(c => c.hfnId).filter(Boolean).join(", "),
+    coordinatorMobile: finalCoords.map(c => c.mobile).filter(Boolean).join(", "),
+    coordinatorPinCode: finalCoords.map(c => c.pin).filter(Boolean).join(", "),
+    volunteerPreceptors: [...selectedVolunteers],
+    totalAbhyasi: Number(document.getElementById("totalAbhyasi").value || 0),
+    day1: Number(document.getElementById("partDay1").value || 0),
+    day2: Number(document.getElementById("partDay2").value || 0),
+    day3: (sessionType === "Three Days Meditation") ? Number(document.getElementById("partDay3").value || 0) : 0,
+    presentList: presentReal,
+    newAbhyasis: [...newAbhyasis],
+    photos: [...compressedPhotos],
+    savedAt: Date.now()
+  };
+
+  await dbPut("pending", entry);
+  await saveToRecentHistory(entry);
+  await updatePendingBanner();
+
+  currentFinishedEntry = entry;
+  clearFormAfterSubmit();
+  showThanksModal(entry, false, navigator.onLine);
+
+  if (navigator.onLine) syncPendingQueue();
+}
+
+async function postToApi(bodyObj) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(bodyObj)
+  });
+  return await res.json();
+}
+
+async function sendEntryToServer(entry) {
+  if (!API_URL || API_URL.includes("PASTE_YOUR")) return false;
+  try {
+    const photoLinks = [];
+    const photosArr = entry.photos || [];
+    for (let i = 0; i < photosArr.length; i++) {
+      const p = photosArr[i];
+      const up = await postToApi({
+        action: "uploadPhoto",
+        base64: p.base64,
+        fileName: p.name,
+        mimeType: p.mime,
+        meta: {
+          dateIndian: formatIndianDate(entry.dateIso),
+          center: entry.center || "",
+          preceptor: entry.preceptor || "No-Preceptor",
+          meditationPlace: entry.meditationPlace || "No-Place",
+          sessionType: entry.sessionType || "",
+          index: i + 1
+        }
+      });
+      if (up && up.status === "OK") photoLinks.push(up.url);
+    }
+
+    const payload = { ...entry, photoLinks };
+    delete payload.photos;
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const res = await postToApi({ action: "submitAttendance", payload });
+      if (res && (res.status === "SUCCESS" || res.status === "DUPLICATE" || res.status === "INVALID")) return true;
+      await new Promise(r => setTimeout(r, 1500 * attempt));
+    }
+    return false;
+  } catch (e) { return false; }
+}
+
+async function syncPendingQueue() {
+  if (isSyncing || !navigator.onLine) return;
+  const pending = await dbGetAll("pending");
+  if (!pending.length) return;
+  isSyncing = true;
+  let allDone = true;
+
+  for (const item of pending) {
+    if (await sendEntryToServer(item)) {
+      await dbDelete("pending", item.entryId);
+      if (currentFinishedEntry && currentFinishedEntry.entryId === item.entryId) {
+        const box = document.getElementById("thanksStatusBox");
+        if (box) {
+          box.className = "status-box status-ok";
+          box.textContent = "आपकी एंट्री सफलतापूर्वक Google Sheet में सेव हो गई है।";
+        }
+      }
+    } else allDone = false;
+  }
+  isSyncing = false;
+  await updatePendingBanner();
+
+  if (allDone && pending.length > 0) {
+    const sb = document.getElementById("syncedBanner");
+    sb.style.display = "flex";
+    setTimeout(() => sb.style.display = "none", 4000);
+  }
+}
+
+async function updatePendingBanner() {
+  const pending = await dbGetAll("pending");
+  const pb = document.getElementById("pendingBanner");
+  if (pending.length > 0) {
+    document.getElementById("pendingText").textContent = pending.length + " एंट्री बैकग्राउंड में अपलोड हो रही है...";
+    pb.style.display = "flex";
+  } else pb.style.display = "none";
+}
+
+async function saveToRecentHistory(entry) {
+  await dbPut("history", entry);
+  const all = await dbGetAll("history");
+  all.sort((a, b) => b.savedAt - a.savedAt);
+  for (let i = 5; i < all.length; i++) await dbDelete("history", all[i].entryId);
+}
+
+async function openHistory() {
+  const list = await dbGetAll("history");
+  list.sort((a, b) => b.savedAt - a.savedAt);
+  const box = document.getElementById("historyList");
+  if (!list.length) box.innerHTML = '<div style="color:#4B5563; text-align:center; padding:12px;">अभी कोई पिछली एंट्री नहीं है।</div>';
+  else {
+    window._histCache = list;
+    box.innerHTML = list.map((e, idx) => `
+      <div class="hist-item">
+        <div><strong>${e.center}</strong> • ${formatIndianDate(e.dateIso)} (${e.sessionType})</div>
+        <div style="font-size:14px; color:#374151;">Total Participants: ${e.totalAbhyasi} | Files: ${(e.photos||[]).length}</div>
+        <div class="action-btns" style="margin-top:10px;">
+          <button class="btn-wa" onclick="shareEntry(window._histCache[${idx}])">WhatsApp Share</button>
+          <button class="btn-zip" onclick="downloadZipPack(window._histCache[${idx}])">Download</button>
+        </div>
+      </div>`).join("");
+  }
+  document.getElementById("historyModal").style.display = "flex";
+}
+
+function showThanksModal(entry, syncedNow, isOnline) {
+  const box = document.getElementById("thanksStatusBox");
+  if (syncedNow) {
+    box.className = "status-box status-ok";
+    box.textContent = "आपकी एंट्री सफलतापूर्वक Google Sheet में सेव हो गई है।";
+  } else if (isOnline) {
+    box.className = "status-box status-ok";
+    box.textContent = "एंट्री तुरंत सेव हो गई है! आप अभी Share कर सकते हैं (Google Sheet पर अपलोड बैकग्राउंड में चल रहा है)।";
+  } else {
+    box.className = "status-box status-warn";
+    box.textContent = "एंट्री फ़ोन में सुरक्षित सेव हो गई है (ऑफ़लाइन)। इंटरनेट आते ही अपने-आप अपलोड हो जाएगी।";
+  }
+  document.getElementById("thanksSummary").innerHTML =
+    `<b>Center:</b> ${entry.center}<br><b>तारीख़:</b> ${formatIndianDate(entry.dateIso)}<br><b>Session:</b> ${entry.sessionType}<br><b>Total Participants:</b> ${entry.totalAbhyasi}`;
+  document.getElementById("thanksModal").style.display = "flex";
+}
+
+function closeModal(id) { document.getElementById(id).style.display = "none"; }
+function formatIndianDate(iso) { if (!iso) return ""; const p = iso.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
+
+async function shareEntry(entry) {
+  if (!entry) return;
+  const isTwoDay = (entry.sessionType === "Two Days Meditation");
+  const isThreeDay = (entry.sessionType === "Three Days Meditation");
+  const partText = isThreeDay
+    ? `Participants:\n  1st Day: ${entry.day1 || 0}\n  2nd Day: ${entry.day2 || 0}\n  3rd Day: ${entry.day3 || 0}\nTotal Participants: ${entry.totalAbhyasi || 0}`
+    : isTwoDay
+      ? `Participants:\n  1st Day: ${entry.day1 || 0}\n  2nd Day: ${entry.day2 || 0}\nTotal Participants: ${entry.totalAbhyasi || 0}`
+      : `Total Participants: ${entry.totalAbhyasi || 0}`;
+
+  const placeFull = entry.meditationPlace
+    ? (entry.placePinCode ? `${entry.meditationPlace} (Pin: ${entry.placePinCode})` : entry.meditationPlace) : '-';
+
+  const text =
+    `Meditation Attendance\n` +
+    `Date: ${formatIndianDate(entry.dateIso)}\n` +
+    `Center: ${entry.center || '-'}\n` +
+    `Session: ${entry.sessionType || '-'}\n` +
+    `Meditation Place: ${placeFull}\n` +
+    `Preceptor: ${entry.preceptor || '-'}\n` +
+    (entry.coordinatorName ? `Coordinator: ${entry.coordinatorName}\n` : ``) +
+    ((entry.volunteerPreceptors && entry.volunteerPreceptors.length) ? `Volunteer / Preceptor: ${entry.volunteerPreceptors.join(", ")}\n` : ``) +
+    `${partText}\n`;
+
+  const files = [];
+  for (const p of (entry.photos || []).slice(0, 4)) {
+    const blob = await (await fetch(p.dataUrl)).blob();
+    files.push(new File([blob], p.name, { type: p.mime || "image/jpeg" }));
+  }
+  if (navigator.share && files.length && navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ text, files }); return; } catch (e) {}
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+
+function downloadZipPack(entry) {
+  if (!entry) return;
+  const csvRows = [
+    ["Meditation_Type", "Date", "Preceptor", "Center", "Total_Participants", "Meditation_Place", "Place_PinCode", "Coordinator", "Volunteer_Preceptor"],
+    [entry.sessionType, formatIndianDate(entry.dateIso), entry.preceptor || "", entry.center, entry.totalAbhyasi || 0, entry.meditationPlace || "", entry.placePinCode || "", entry.coordinatorName || "", (entry.volunteerPreceptors || []).join(", ")]
+  ];
+  const csvStr = "\uFEFF" + csvRows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+
+  if (!entry.photos || !entry.photos.length) {
+    const url = URL.createObjectURL(new Blob([csvStr], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `Attendance_${entry.center}_${formatIndianDate(entry.dateIso)}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return;
+  }
+
+  const zipFiles = [{ name: `Attendance_${entry.center}_${formatIndianDate(entry.dateIso)}.csv`, bytes: new TextEncoder().encode(csvStr) }];
+  entry.photos.forEach((p, idx) => {
+    const bin = atob(p.base64); const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    zipFiles.push({ name: `file_${idx+1}.${p.isPdf ? 'pdf' : 'jpg'}`, bytes: arr });
+  });
+  const url = URL.createObjectURL(buildUncompressedZip(zipFiles));
+  const a = document.createElement("a"); a.href = url; a.download = `Attendance_${entry.center}_${formatIndianDate(entry.dateIso)}.zip`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function buildUncompressedZip(files) {
+  const parts = [], central = []; let offset = 0;
+  const crcTable = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); return c >>> 0; });
+  const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  for (const f of files) {
+    const nameB = new TextEncoder().encode(f.name), crc = crc32(f.bytes);
+    const lh = new Uint8Array(30 + nameB.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint32(14, crc, true);
+    dv.setUint32(18, f.bytes.length, true); dv.setUint32(22, f.bytes.length, true); dv.setUint16(26, nameB.length, true);
+    lh.set(nameB, 30); parts.push(lh, f.bytes);
+    const ch = new Uint8Array(46 + nameB.length), cdv = new DataView(ch.buffer);
+    cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true); cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, f.bytes.length, true); cdv.setUint32(24, f.bytes.length, true); cdv.setUint16(28, nameB.length, true); cdv.setUint32(42, offset, true);
+    ch.set(nameB, 46); central.push(ch); offset += lh.length + f.bytes.length;
+  }
+  const cSize = central.reduce((s, a) => s + a.length, 0), eocd = new Uint8Array(22), edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true); edv.setUint16(8, files.length, true); edv.setUint16(10, files.length, true);
+  edv.setUint32(12, cSize, true); edv.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+}
+
+function downloadReminderICS() {
+  const now = new Date(), until = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+  const fmtUntil = until.getUTCFullYear() + String(until.getUTCMonth()+1).padStart(2,"0") + String(until.getUTCDate()).padStart(2,"0") + "T235959Z";
+  const nextDayStr = (tDay, hh, mm) => {
+    const d = new Date(); d.setDate(d.getDate() + ((tDay + 7 - d.getDay()) % 7 || 7));
+    return d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0") + "T" + hh + mm + "00";
+  };
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Meditation//Attendance//HI",
+    "BEGIN:VEVENT", "SUMMARY:Sunday Attendance Reminder", "DESCRIPTION:Attendance bharein: " + window.location.href,
+    "DTSTART;TZID=Asia/Kolkata:" + nextDayStr(0, "08", "00"), "DTEND;TZID=Asia/Kolkata:" + nextDayStr(0, "08", "15"),
+    "RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=" + fmtUntil, "END:VEVENT",
+    "BEGIN:VEVENT", "SUMMARY:Wednesday Attendance Reminder", "DESCRIPTION:Attendance bharein: " + window.location.href,
+    "DTSTART;TZID=Asia/Kolkata:" + nextDayStr(3, "18", "15"), "DTEND;TZID=Asia/Kolkata:" + nextDayStr(3, "18", "30"),
+    "RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=" + fmtUntil, "END:VEVENT", "END:VCALENDAR"
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = "Meditation_Attendance_Reminder.ics"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+</script>
+</body>
+</html>
