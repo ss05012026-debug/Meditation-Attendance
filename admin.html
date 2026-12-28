@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1B2438">
+<title>Meditation Admin Panel</title>
+<style>
+  :root {
+    --bg: #FAF6EE;
+    --card: #FFFFFF;
+    --navy: #1B2438;
+    --gold: #B58938;
+    --gold-soft: #F7EFE0;
+    --green: #2D6A4F;
+    --green-soft: #E8F5E9;
+    --err: #B91C1C;
+    --border: #DDD4C0;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--navy); padding-bottom: 40px; }
+  .header {
+    background: linear-gradient(135deg, #1B2438 0%, #273452 100%);
+    color: #fff; padding: 16px; border-bottom: 4px solid var(--gold);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h1 { margin: 0; font-size: 19px; }
+  .header small { color: #F2D8A7; display: block; font-size: 13px; margin-top: 2px; }
+  .container { max-width: 780px; margin: 16px auto; padding: 0 12px; }
+  .card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(27,36,56,0.06);
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 17px; border-left: 4px solid var(--gold); padding-left: 10px;
+  }
+  label { display: block; font-size: 14px; font-weight: 700; margin: 10px 0 5px; }
+  input, select, textarea {
+    width: 100%; padding: 11px 12px; border: 1.5px solid #B6AC97; border-radius: 10px;
+    font-size: 15px; background: #fff; color: var(--navy);
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  .btn {
+    background: var(--navy); color: #fff; border: 2px solid var(--gold);
+    padding: 11px 16px; border-radius: 10px; font-size: 15px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-red { background: var(--err); border-color: var(--err); color: #fff; padding: 7px 12px; font-size: 13px; }
+  .btn-sm { padding: 7px 12px; font-size: 13px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    flex: 1 1 130px; padding: 11px 10px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: #fff; color: var(--navy); font-weight: 700; cursor: pointer; font-size: 14px;
+  }
+  .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 560px) { .grid-2, .grid-4 { grid-template-columns: 1fr 1fr; } }
+  .stat-tile {
+    background: var(--gold-soft); border: 1.5px solid var(--gold); border-radius: 12px;
+    padding: 12px; text-align: center;
+  }
+  .stat-tile b { display: block; font-size: 22px; color: var(--navy); }
+  .stat-tile span { font-size: 12px; color: #4B5563; font-weight: 700; }
+  .item-row {
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 12px;
+    margin-top: 10px; background: #FDFBF7; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 10px; flex-wrap: wrap;
+  }
+  .check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+  .check-pill {
+    display: flex; align-items: center; gap: 8px; padding: 9px 10px;
+    border: 1.5px solid var(--border); border-radius: 9px; background: #fff; cursor: pointer; font-size: 14px; font-weight: 600;
+  }
+  .check-pill input { width: 18px; height: 18px; accent-color: var(--gold); margin: 0; }
+  .msg-bar {
+    display: none; padding: 11px 14px; border-radius: 10px; margin-bottom: 12px;
+    font-weight: 700; font-size: 14px;
+  }
+  .msg-ok { background: var(--green-soft); color: var(--green); border: 1.5px solid #A5D6A7; }
+  .msg-err { background: #FDECEA; color: var(--err); border: 1.5px solid #F5C6CB; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #E5E7EB; }
+  .tag-ok { background: var(--green-soft); color: var(--green); }
+  .tag-bad { background: #FDECEA; color: var(--err); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Meditation Admin Panel</h1>
+    <small>Shanti Sandesh • Session Mapping • Security • Failover</small>
+  </div>
+  <button class="btn btn-sm" id="logoutBtn" style="display:none;" onclick="logoutAdmin()">Logout</button>
+</div>
+
+<div class="container">
+  <div id="statusMsg" class="msg-bar"></div>
+
+  <!-- LOGIN CARD -->
+  <div class="card" id="loginCard">
+    <h2>Admin Login</h2>
+    <label>Admin PIN darj karein</label>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="Admin PIN (Code.gs mein set kiya hua)" onkeydown="if(event.key==='Enter') loginAdmin()">
+    <div style="margin-top:12px;">
+      <button class="btn btn-gold" style="width:100%;" onclick="loginAdmin()">Admin Panel Kholein</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="adminBody" style="display:none;">
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="stat-tile"><b id="stAbh">0</b><span>Abhyasis</span></div>
+      <div class="stat-tile"><b id="stPrec">0</b><span>Preceptors</span></div>
+      <div class="stat-tile"><b id="stCen">0</b><span>Centers</span></div>
+      <div class="stat-tile"><b id="stResp">0</b><span>Entries</span></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchAdminTab('sandesh', this)">Shanti Sandesh</button>
+      <button class="tab-btn" onclick="switchAdminTab('mapping', this)">Session Mapping</button>
+      <button class="tab-btn" onclick="switchAdminTab('master', this)">Master Add</button>
+      <button class="tab-btn" onclick="switchAdminTab('security', this)">Device Security</button>
+      <button class="tab-btn" onclick="switchAdminTab('backup', this)">Backup & Failover</button>
+    </div>
+
+    <!-- TAB 1: DAINIK SHANTI SANDESH -->
+    <div id="tab-sandesh" class="admin-tab">
+      <div class="card">
+        <h2>Naya Dainik Shanti Sandesh Jodein</h2>
+        <label>Shanti Sandesh (Hindi ya English mein likhein) *</label>
+        <textarea id="sdMsg" placeholder="Jaise: Hriday ka khulapan prem paida karta hai..."></textarea>
+        <div class="grid-2">
+          <div>
+            <label>Lekhak / Author</label>
+            <input type="text" id="sdAuthor" value="Daaji">
+          </div>
+          <div>
+            <label>Optional Image URL (khali chhod sakte hain)</label>
+            <input type="text" id="sdImg" placeholder="https://...">
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-gold" onclick="saveShantiSandesh()">Sandesh Save & Live Karein</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Maujooda Shanti Sandesh List</h2>
+        <div id="sandeshList">Loading...</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SESSION TYPE MULTI-SELECT MAPPING -->
+    <div id="tab-mapping" class="admin-tab" style="display:none;">
+      <div class="card">
+        <h2>Center-wise Session Type Multi-Select Mapping</h2>
+        <label>Center chunein (ALL = sabhi centers par lagu)</label>
+        <select id="mapCenter" onchange="loadMappingForCenter()">
+          <option value="ALL">ALL Centers (Default)</option>
+        </select>
+
+        <label>Allowed Session Types (Multi-Select Tick Karein)</label>
+        <div class="check-grid" id="mapAllowedBox"></div>
+
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label>Sunday Default Session</label>
+            <select id="mapDefSun"></select>
+          </div>
+          <div>
+            <label>Wednesday Default Session</label>
+            <select id="mapDefWed"></select>
+          </div>
+        </div>
+        <label>Other Days Default Session</label>
+        <select id="mapDefOther"></select>
+
+        <div style="margin-top:14px;">
+          <button class="btn btn-gold" onclick="saveSessionMapping()">Mapping Save Karein</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MASTER DATA QUICK ADD -->
+    <div id="tab-master" class="admin-tab" style="display:none;">
+      <div class="card">
+        <h2>Naya Place / Preceptor / Abhyasi Jodein</h2>
+        <label>Kya jodna hai?</label>
+        <select id="mKind" onchange="renderMasterKindFields()">
+          <option value="place">Naya Meditation Place (Default set kar sakte hain)</option>
+          <option value="preceptor">Naya Preceptor</option>
+          <option value="abhyasi">Naya Abhyasi</option>
+        </select>
+        <div id="masterFields"></div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-green" onclick="saveMasterItem()">Sheet mein Save & Backup Sync Karein</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DEVICE SECURITY & INCORRECT DATA -->
+    <div id="tab-security" class="admin-tab" style="display:none;">
+      <div class="card">
+        <h2>Device ID Block / Unblock</h2>
+        <div class="grid-2">
+          <div>
+            <label>Device ID</label>
+            <input type="text" id="blkDeviceId" placeholder="DEV_...">
+          </div>
+          <div>
+            <label>Reason</label>
+            <input type="text" id="blkReason" placeholder="Fake / Galat center entry">
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-red" onclick="toggleDevice(true)">Device Block Karein</button>
+          <button class="btn btn-green btn-sm" onclick="toggleDevice(false)">Device Unblock Karein</button>
+        </div>
+        <div id="blockedList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Haal ke Active Devices (Device_ID & Mobile Details)</h2>
+        <div id="recentDevicesList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Incorrect_Data Log (Aakhiri 30)</h2>
+        <div id="incorrectList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: BACKUP & FAILOVER -->
+    <div id="tab-backup" class="admin-tab" style="display:none;">
+      <div class="card">
+        <h2>1-Click Backup & Auto-Failover Controls</h2>
+        <p style="font-size:14px; color:#4B5563; line-height:1.5;">
+          Yahan se aap turant 2 emails par UTF-8 CSV backup bhej sakte hain, Primary sheet ka master data Backup sheet mein mirror kar sakte hain, aur failover ke dauran Backup mein aayi entries ko bina duplicate ke merge kar sakte hain.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+          <button class="btn btn-gold" onclick="runAdminAction('adminRunEmailBackup')">Abhi 2 Emails + Drive par CSV Backup Bhejein</button>
+          <button class="btn btn-green" onclick="runAdminAction('adminSyncBackup')">Master Data ko Backup Sheet mein Sync Karein</button>
+          <button class="btn" onclick="runAdminAction('adminMergeBackup')">Backup Sheet ki Entries Primary mein Merge Karein</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// === APNE PRIMARY AUR BACKUP APPS SCRIPT URLS YAHAN PASTE KAREIN ===
+const PRIMARY_API_URL = "https://script.google.com/macros/s/AKfycbxMln2GPGsPWz-EfUFyCkK3LrTVq0RYK9nLRvI-zq0NoYrlkl3TyRR9efFdJ2u7-a0EfA/exec";
+const BACKUP_API_URL  = "PASTE_YOUR_BACKUP_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+const ALL_SESSION_TYPES = [
+  "Sunday Satsang",
+  "Wednesday Satsang",
+  "Weekly Session",
+  "Follow Up Session",
+  "One Day Meditation",
+  "Two Days Meditation",
+  "Three Days Meditation",
+  "Home Gathering",
+  "Others"
+];
+
+let adminPin = sessionStorage.getItem("hfn_admin_pin") || "";
+let dashData = null;
+
+window.addEventListener("load", () => {
+  initSessionMappingControls();
+  renderMasterKindFields();
+  if (adminPin) {
+    document.getElementById("pinInput").value = adminPin;
+    loginAdmin();
+  }
+});
+
+function showMsg(txt, isErr) {
+  const el = document.getElementById("statusMsg");
+  el.textContent = txt;
+  el.className = "msg-bar " + (isErr ? "msg-err" : "msg-ok");
+  el.style.display = "block";
+  setTimeout(() => { el.style.display = "none"; }, 5000);
+}
+
+async function fetchWithTimeout(url, options, ms = 12000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { ...options, signal: ctrl.signal });
+    clearTimeout(id);
+    return res;
+  } catch (e) {
+    clearTimeout(id);
+    throw e;
+  }
+}
+
+async function apiPost(action, payload) {
+  const urls = [PRIMARY_API_URL, BACKUP_API_URL].filter(u => u && !u.includes("PASTE_YOUR"));
+  if (!urls.length) throw new Error("API URL set nahi hai. Kripya admin.html mein PRIMARY_API_URL paste karein.");
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      const r = await fetchWithTimeout(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, adminPin, payload })
+      }, 14000);
+      return await r.json();
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("Server unreachable");
+}
+
+async function loginAdmin() {
+  adminPin = document.getElementById("pinInput").value.trim();
+  if (!adminPin) return showMsg("Kripya Admin PIN darj karein.", true);
+  try {
+    const res = await apiPost("adminGetDashboard", {});
+    if (res.status === "UNAUTHORIZED") {
+      sessionStorage.removeItem("hfn_admin_pin");
+      return showMsg("Galat Admin PIN.", true);
+    }
+    if (res.status !== "OK") return showMsg(res.message || "Error", true);
+    sessionStorage.setItem("hfn_admin_pin", adminPin);
+    dashData = res;
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("adminBody").style.display = "block";
+    document.getElementById("logoutBtn").style.display = "inline-flex";
+    renderDashboard();
+  } catch (e) {
+    showMsg("Server se connect nahi ho saka: " + e.message, true);
+  }
+}
+
+function logoutAdmin() {
+  sessionStorage.removeItem("hfn_admin_pin");
+  adminPin = "";
+  location.reload();
+}
+
+function switchAdminTab(name, btn) {
+  document.querySelectorAll(".admin-tab").forEach(t => t.style.display = "none");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + name).style.display = "block";
+  if (btn) btn.classList.add("active");
+}
+
+function renderDashboard() {
+  if (!dashData) return;
+  document.getElementById("stAbh").textContent = dashData.counts.abhyasis || 0;
+  document.getElementById("stPrec").textContent = dashData.counts.preceptors || 0;
+  document.getElementById("stCen").textContent = dashData.counts.centers || 0;
+  document.getElementById("stResp").textContent = dashData.counts.responses || 0;
+
+  // Centers dropdown for mapping
+  const mc = document.getElementById("mapCenter");
+  mc.innerHTML = '<option value="ALL">ALL Centers (Default)</option>' +
+    (dashData.centers || []).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  loadMappingForCenter();
+
+  // Shanti Sandesh List
+  const sdList = dashData.shantiSandesh || [];
+  document.getElementById("sandeshList").innerHTML = sdList.length ? sdList.map(s => `
+    <div class="item-row">
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:15px;">"${esc(s.message)}"</div>
+        <div style="font-size:13px; color:#4B5563; margin-top:4px;">— ${esc(s.author || 'Daaji')} | <span class="tag ${s.active ? 'tag-ok' : 'tag-bad'}">${s.active ? 'ACTIVE' : 'OFF'}</span></div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm" onclick="toggleSandeshActive('${esc(s.id)}', ${!s.active})">${s.active ? 'Off' : 'On'}</button>
+        <button class="btn btn-red" onclick="deleteSandesh('${esc(s.id)}')">Delete</button>
+      </div>
+    </div>
+  `).join("") : '<div style="color:#6B7280; padding:8px;">Abhi koi custom Shanti Sandesh nahi hai (App ke built-in sandesh dikh rahe hain).</div>';
+
+  // Blocked Devices
+  const blk = dashData.blockedDevices || [];
+  document.getElementById("blockedList").innerHTML = blk.length ? blk.map(b => `
+    <div class="item-row">
+      <div><b>${esc(b.deviceId)}</b> <span class="tag ${b.status === 'BLOCKED' ? 'tag-bad' : 'tag-ok'}">${esc(b.status)}</span><div style="font-size:12px; color:#4B5563;">${esc(b.reason)} • ${esc(b.blockedAt)}</div></div>
+      <button class="btn btn-sm" onclick="quickToggleDevice('${esc(b.deviceId)}', ${b.status !== 'BLOCKED'})">${b.status === 'BLOCKED' ? 'Unblock' : 'Block'}</button>
+    </div>
+  `).join("") : '<div style="color:#6B7280; font-size:14px;">Koi device block nahi hai.</div>';
+
+  // Recent Devices
+  const rDev = dashData.recentDevices || [];
+  document.getElementById("recentDevicesList").innerHTML = rDev.length ? rDev.map(d => `
+    <div class="item-row">
+      <div>
+        <b>${esc(d.deviceId)}</b>
+        <div style="font-size:13px; color:#374151;">Center: ${esc(d.lastCenter)} | Preceptor: ${esc(d.lastPreceptor)}</div>
+        <div style="font-size:12px; color:#6B7280;">${esc(d.deviceInfo)} • ${esc(d.lastSeen)}</div>
+      </div>
+      <button class="btn btn-red" onclick="quickToggleDevice('${esc(d.deviceId)}', true)">Block</button>
+    </div>
+  `).join("") : '<div style="color:#6B7280; font-size:14px;">Abhi koi recent device log nahi hai.</div>';
+
+  // Incorrect Data
+  const inc = dashData.incorrectData || [];
+  document.getElementById("incorrectList").innerHTML = inc.length ? inc.map(x => `
+    <div class="item-row">
+      <div>
+        <b>${esc(x.center || '-')}</b> <span class="tag tag-bad">${esc(x.reason)}</span>
+        <div style="font-size:12px; color:#6B7280;">${esc(x.timestamp)} | Device: ${esc(x.deviceId || '-')}</div>
+      </div>
+    </div>
+  `).join("") : '<div style="color:#6B7280; font-size:14px;">Koi galat entry nahi aayi hai.</div>';
+}
+
+function initSessionMappingControls() {
+  document.getElementById("mapAllowedBox").innerHTML = ALL_SESSION_TYPES.map(t => `
+    <label class="check-pill"><input type="checkbox" class="map-chk" value="${t}" checked> <span>${t}</span></label>
+  `).join("");
+  const opts = ALL_SESSION_TYPES.map(t => `<option value="${t}">${t}</option>`).join("");
+  ["mapDefSun", "mapDefWed", "mapDefOther"].forEach(id => document.getElementById(id).innerHTML = opts);
+  document.getElementById("mapDefSun").value = "Sunday Satsang";
+  document.getElementById("mapDefWed").value = "Wednesday Satsang";
+  document.getElementById("mapDefOther").value = "Follow Up Session";
+}
+
+function loadMappingForCenter() {
+  const c = document.getElementById("mapCenter").value;
+  const m = (dashData && dashData.sessionMappings && dashData.sessionMappings[c]) || null;
+  document.querySelectorAll(".map-chk").forEach(ch => {
+    ch.checked = m && m.allowed && m.allowed.length ? m.allowed.includes(ch.value) : true;
+  });
+  document.getElementById("mapDefSun").value = (m && m.defSun) || "Sunday Satsang";
+  document.getElementById("mapDefWed").value = (m && m.defWed) || "Wednesday Satsang";
+  document.getElementById("mapDefOther").value = (m && m.defOther) || "Follow Up Session";
+}
+
+async function saveShantiSandesh() {
+  const message = document.getElementById("sdMsg").value.trim();
+  const author = document.getElementById("sdAuthor").value.trim() || "Daaji";
+  const imageUrl = document.getElementById("sdImg").value.trim();
+  if (!message && !imageUrl) return showMsg("Sandesh likhein.", true);
+  const res = await apiPost("adminSaveShantiSandesh", { message, author, imageUrl, active: true });
+  showMsg(res.message || "Saved", res.status !== "OK");
+  document.getElementById("sdMsg").value = "";
+  document.getElementById("sdImg").value = "";
+  loginAdmin();
+}
+
+async function toggleSandeshActive(id, active) {
+  const s = (dashData.shantiSandesh || []).find(x => x.id === id);
+  if (!s) return;
+  const res = await apiPost("adminSaveShantiSandesh", { id: s.id, message: s.message, author: s.author, imageUrl: s.imageUrl, active });
+  showMsg(res.message || "Updated", res.status !== "OK");
+  loginAdmin();
+}
+
+async function deleteSandesh(id) {
+  if (!confirm("Kya is sandesh ko hatana hai?")) return;
+  const res = await apiPost("adminDeleteShantiSandesh", { id });
+  showMsg(res.message || "Deleted", res.status !== "OK");
+  loginAdmin();
+}
+
+async function saveSessionMapping() {
+  const center = document.getElementById("mapCenter").value;
+  const allowed = Array.from(document.querySelectorAll(".map-chk:checked")).map(x => x.value);
+  if (!allowed.length) return showMsg("Kam se kam 1 Session Type tick karein.", true);
+  const res = await apiPost("adminSaveSessionMapping", {
+    center,
+    allowed,
+    defSun: document.getElementById("mapDefSun").value,
+    defWed: document.getElementById("mapDefWed").value,
+    defOther: document.getElementById("mapDefOther").value
+  });
+  showMsg(res.message || "Saved", res.status !== "OK");
+  loginAdmin();
+}
+
+function renderMasterKindFields() {
+  const kind = document.getElementById("mKind").value;
+  const box = document.getElementById("masterFields");
+  if (kind === "place") {
+    box.innerHTML = `
+      <label>Center Name *</label><input type="text" id="mfCenter" placeholder="Center ka naam">
+      <label>Meditation Place *</label><input type="text" id="mfPlace" placeholder="Ashram / Hall ka naam">
+      <label class="check-pill" style="margin-top:10px;"><input type="checkbox" id="mfDefault" checked> <span>Is Center ka Default Place banayein</span></label>`;
+  } else {
+    box.innerHTML = `
+      <div class="grid-2">
+        <div><label>HFN ID (optional)</label><input type="text" id="mfId" placeholder="ID Number"></div>
+        <div><label>Center *</label><input type="text" id="mfCenter" placeholder="Center ka naam"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Full Name (English) *</label><input type="text" id="mfName" placeholder="Naam"></div>
+        <div><label>Hindi Name</label><input type="text" id="mfNameHi" placeholder="हिंदी नाम"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Mobile</label><input type="tel" id="mfMobile" maxlength="10" placeholder="10 digit"></div>
+        <div><label>Photo URL (optional)</label><input type="text" id="mfPhoto" placeholder="https://..."></div>
+      </div>`;
+  }
+}
+
+async function saveMasterItem() {
+  const kind = document.getElementById("mKind").value;
+  const payload = { kind };
+  if (kind === "place") {
+    payload.center = document.getElementById("mfCenter").value.trim();
+    payload.place = document.getElementById("mfPlace").value.trim();
+    payload.isDefault = document.getElementById("mfDefault").checked;
+    if (!payload.center || !payload.place) return showMsg("Center aur Place dono bharein.", true);
+  } else {
+    payload.id = document.getElementById("mfId").value.trim();
+    payload.center = document.getElementById("mfCenter").value.trim();
+    payload.name = document.getElementById("mfName").value.trim();
+    payload.nameHi = document.getElementById("mfNameHi").value.trim();
+    payload.mobile = document.getElementById("mfMobile").value.trim();
+    payload.photo = document.getElementById("mfPhoto").value.trim();
+    if (!payload.name || !payload.center) return showMsg("Naam aur Center zaroori hai.", true);
+  }
+  const res = await apiPost("adminAddMasterItem", payload);
+  showMsg(res.message || "Saved", res.status !== "OK");
+  renderMasterKindFields();
+  loginAdmin();
+}
+
+async function toggleDevice(block) {
+  const deviceId = document.getElementById("blkDeviceId").value.trim();
+  const reason = document.getElementById("blkReason").value.trim() || "Admin Action";
+  if (!deviceId) return showMsg("Device ID likhein.", true);
+  const res = await apiPost("adminToggleDeviceBlock", { deviceId, reason, block });
+  showMsg(res.message || "Updated", res.status !== "OK");
+  loginAdmin();
+}
+
+async function quickToggleDevice(deviceId, block) {
+  const res = await apiPost("adminToggleDeviceBlock", { deviceId, reason: block ? "Blocked from Admin" : "Unblocked", block });
+  showMsg(res.message || "Updated", res.status !== "OK");
+  loginAdmin();
+}
+
+async function runAdminAction(action) {
+  showMsg("Kaam chal raha hai, kripya 5-10 second rukein...", false);
+  try {
+    const res = await apiPost(action, {});
+    showMsg(res.message || "Done", res.status !== "OK");
+  } catch (e) {
+    showMsg("Error: " + e.message, true);
+  }
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+</script>
+</body>
+</html>

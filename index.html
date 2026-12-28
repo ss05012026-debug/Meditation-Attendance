@@ -1,77 +1,148 @@
 <!DOCTYPE html>
-<html lang="hi" translate="no" class="notranslate">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#111827">
-<meta name="google" content="notranslate">
+<meta name="theme-color" content="#1B2438">
 <link rel="manifest" href="./manifest.json">
 <title>Meditation Attendance</title>
 <style>
   :root {
-    --gold: #A67C2E;
-    --gold-light: #F7EFE0;
-    --navy: #111827;
-    --bg: #F8F6F0;
+    --base-fs: 17px;
+    --bg: #FAF6EE;
     --card: #FFFFFF;
-    --green: #1B5E20;
-    --green-bg: #E8F5E9;
-    --warn: #8A5300;
-    --warn-bg: #FFF3CD;
-    --err: #B71C1C;
-    --border: #D6CEB8;
+    --card-soft: #F7F1E3;
+    --navy: #1B2438;
+    --muted: #4B5563;
+    --gold: #B58938;
+    --gold-bright: #D4A017;
+    --gold-soft: #FDF6E4;
+    --sage: #2D6A4F;
+    --sage-soft: #E8F5E9;
+    --blue-b: #2563EB;
+    --yellow-b: #EAB308;
+    --orange-b: #EA580C;
+    --err: #B91C1C;
+    --border: #DFD5C0;
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html { font-size: var(--base-fs); }
   html, body {
     margin: 0; padding: 0; width: 100%; overflow-x: hidden;
-    background: var(--bg); color: var(--navy);
-    font-size: 16px; line-height: 1.45;
+    background: var(--bg); color: var(--navy); line-height: 1.48;
   }
-  body { padding-bottom: 95px; }
+  body { padding-bottom: 145px; }
 
   input[type=number]::-webkit-inner-spin-button,
   input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type=number] { -moz-appearance: textfield; }
 
+  /* SERENE SUNRISE HEADER */
   .header {
-    background: var(--navy); color: #fff; padding: 14px 16px;
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 4px solid var(--gold); position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(135deg, #1B2438 0%, #273654 58%, #3B3A4C 100%);
+    color: #fff; padding: 14px 14px 12px;
+    border-bottom: 3.5px solid var(--gold);
+    position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 3px 12px rgba(27,36,56,0.16);
   }
-  .brand h1 { margin: 0; font-size: 19px; color: #fff; line-height: 1.2; }
-  .brand small { color: var(--gold-light); font-size: 13px; display: block; margin-top: 2px; }
-  .header-btns { display: flex; gap: 8px; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .lotus-badge {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 35% 30%, #F7DFA0, #B58938 80%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 12px rgba(212,168,83,0.45);
+  }
+  .brand h1 { margin: 0; font-size: 1.08rem; color: #FFFDF8; line-height: 1.2; font-weight: 800; }
+  .brand small { color: #F5DEB3; font-size: 0.78rem; display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .font-pill {
+    display: inline-flex; align-items: center; background: rgba(255,255,255,0.14);
+    border: 1.5px solid rgba(212,168,83,0.85); border-radius: 10px; overflow: hidden;
+  }
+  .font-pill button {
+    background: transparent; color: #FFFDF8; border: none; padding: 7px 10px;
+    font-size: 0.85rem; font-weight: 800; cursor: pointer; min-width: 36px;
+  }
+  .font-pill button:active { background: rgba(212,168,83,0.35); }
+  .font-pill span { width: 1px; height: 18px; background: rgba(255,255,255,0.28); }
   .h-btn {
-    background: rgba(255,255,255,0.16); color: #fff; border: 1.5px solid var(--gold);
-    border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+    background: rgba(255,255,255,0.14); color: #FFFDF8; border: 1.5px solid rgba(212,168,83,0.85);
+    border-radius: 10px; padding: 7px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
   }
 
-  .banner { padding: 10px 14px; font-size: 15px; font-weight: 700; display: none; align-items: center; justify-content: space-between; gap: 8px; }
+  /* BANNERS */
+  .banner {
+    padding: 9px 14px; font-size: 0.86rem; font-weight: 700;
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+  }
   .banner.offline { background: #FDECEA; color: var(--err); border-bottom: 1.5px solid #F5C6CB; }
-  .banner.pending { background: var(--warn-bg); color: var(--warn); border-bottom: 1.5px solid #FFE082; }
-  .banner.synced { background: var(--green-bg); color: var(--green); border-bottom: 1.5px solid #A5D6A7; }
-  .sync-btn { background: var(--navy); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .banner.pending { background: #FFF8E1; color: #8A5300; border-bottom: 1.5px solid #FFE082; }
+  .banner.synced { background: var(--sage-soft); color: var(--sage); border-bottom: 1.5px solid #A5D6A7; }
+  .sync-btn {
+    background: var(--navy); color: #fff; border: none; padding: 6px 11px;
+    border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  }
 
-  .container { max-width: 680px; margin: 14px auto; padding: 0 12px; }
-  .card {
+  .container { max-width: 680px; margin: 12px auto; padding: 0 12px; }
+
+  /* DAINIK SHANTI SANDESH */
+  .sandesh-card {
+    background: linear-gradient(135deg, #FFFDF7 0%, #F8EED8 100%);
+    border: 1.5px solid #DEC48A; border-radius: 14px;
+    padding: 11px 14px; margin-bottom: 12px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(181,137,56,0.10);
+  }
+  .sandesh-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.76rem; font-weight: 800; color: #8C631E; letter-spacing: 0.3px; margin-bottom: 4px;
+  }
+  .sandesh-msg { font-size: 0.92rem; color: var(--navy); font-weight: 600; line-height: 1.42; }
+  .sandesh-auth { font-size: 0.78rem; color: #7C5819; font-weight: 700; margin-top: 3px; text-align: right; }
+
+  /* SUMMARY TILES */
+  .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .sum-tile {
     background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
-    padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(17,24,39,0.06);
+    padding: 9px 6px; text-align: center; box-shadow: 0 1px 4px rgba(27,36,56,0.05);
   }
-  #abhyasiCard { scroll-margin-top: 72px; }
-  .card-title {
-    font-size: 17px; font-weight: 800; color: var(--navy); margin: 0 0 12px;
-    border-left: 4px solid var(--gold); padding-left: 10px;
-  }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  @media (max-width: 420px) { .grid-2 { grid-template-columns: 1fr; } }
+  .sum-tile b { display: block; font-size: 1.22rem; color: var(--navy); line-height: 1.15; }
+  .sum-tile span { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+  .sum-tile.gold-t { border-color: var(--gold-bright); background: #FFFBF0; }
+  .sum-tile.sage-t { border-color: #74A88B; background: #F2FAF5; }
+  .sum-tile.warn-t { border-color: #E8A87C; background: #FFF7F0; }
 
-  label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 6px; color: #1F2937; }
-  input, select {
-    width: 100%; padding: 12px; border: 1.5px solid #94A3B8; border-radius: 9px;
-    font-size: 16px; font-weight: 600; background: #fff; color: var(--navy);
+  /* CARDS */
+  .card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 15px;
+    padding: 15px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(27,36,56,0.05);
   }
-  input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(166,124,46,0.18); }
+  .card-title {
+    font-size: 1rem; font-weight: 800; color: var(--navy); margin: 0 0 12px;
+    border-left: 4px solid var(--gold); padding-left: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  @media (max-width: 400px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 5px; color: #243047; }
+  input, select {
+    width: 100%; padding: 12px; border: 1.5px solid #B8AD98; border-radius: 11px;
+    font-size: 0.96rem; font-weight: 600; background: #fff; color: var(--navy);
+    min-height: 48px;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(181,137,56,0.22); }
+
+  /* GOLDEN HIGHLIGHT FOR KEY FIELDS */
+  .gold-focus-box {
+    background: var(--gold-soft); border: 2px solid var(--gold-bright);
+    border-radius: 12px; padding: 8px 9px;
+  }
+  .gold-focus-box label { color: #78510E; margin-bottom: 4px; }
+  .gold-focus-box input, .gold-focus-box select { border-color: var(--gold); background: #FFFDF8; }
 
   .date-box-wrap { position: relative; }
   .date-box-wrap input[type="date"] { position: relative; cursor: pointer; }
@@ -79,437 +150,700 @@
     position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
   }
 
+  /* PRECEPTOR DROPDOWN */
   .prec-wrap { position: relative; }
   .prec-btn {
-    width: 100%; padding: 11px 12px; border: 1.5px solid #94A3B8; border-radius: 9px;
-    background: #fff; color: var(--navy); font-size: 16px; font-weight: 600;
+    width: 100%; padding: 10px 12px; border: 1.5px solid #B8AD98; border-radius: 11px;
+    background: #fff; color: var(--navy); font-size: 0.96rem; font-weight: 700;
     display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
+    min-height: 52px;
   }
   .prec-selected { display: flex; align-items: center; gap: 10px; overflow: hidden; }
   .prec-avatar {
-    width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: var(--gold-light);
-    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
-    overflow: hidden; flex-shrink: 0; border: 1.5px solid var(--gold);
+    width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #F5DEB3;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem;
+    overflow: hidden; flex-shrink: 0; border: 2px solid var(--gold);
   }
   .prec-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .prec-menu {
-    display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 60;
-    background: #fff; border: 2px solid var(--gold); border-radius: 10px;
-    margin-top: 4px; box-shadow: 0 6px 16px rgba(0,0,0,0.16); max-height: 270px; overflow-y: auto;
+    display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 70;
+    background: #fff; border: 2px solid var(--gold); border-radius: 12px;
+    margin-top: 5px; box-shadow: 0 8px 22px rgba(27,36,56,0.18); max-height: 290px; overflow-y: auto;
   }
   .prec-search { position: sticky; top: 0; background: #fff; padding: 8px; border-bottom: 1.5px solid var(--border); }
   .prec-opt {
     display: flex; align-items: center; gap: 10px; padding: 11px 12px;
-    cursor: pointer; border-bottom: 1px solid #E5E7EB; font-size: 15px;
+    cursor: pointer; border-bottom: 1px solid #EFEADF; font-size: 0.92rem;
   }
-  .prec-opt:hover { background: var(--gold-light); }
+  .prec-opt:active, .prec-opt:hover { background: var(--gold-soft); }
 
-  .coord-box {
-    display: none; margin-top: 14px; padding: 14px;
-    border: 2px solid var(--gold); border-radius: 10px; background: #FAF7F0;
+  /* FULL WIDTH LARGE PRECEPTOR HERO (ABHYASI SITTING) */
+  .prec-hero {
+    width: 100%; display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(135deg, #FFFDF8 0%, #F7EFE0 100%);
+    border: 2px solid var(--gold); border-radius: 14px; padding: 13px 14px;
+    cursor: pointer; text-align: left;
   }
-  .total-highlight {
-    margin-top: 14px; padding: 12px 14px; border-radius: 10px;
-    background: #F4ECD8; border: 2px solid var(--gold);
+  .prec-hero-avatar {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--navy); color: #F7DFA0;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.3rem;
+    overflow: hidden; flex-shrink: 0; border: 2.5px solid var(--gold-bright);
   }
-  .total-highlight label { color: #111827; font-size: 16px; }
-  .total-highlight input { font-size: 20px; font-weight: 800; color: #111827; background: #fff; }
-  .total-note { font-size: 13px; color: #374151; margin-top: 4px; font-weight: 600; }
+  .prec-hero-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .prec-hero-name { font-size: 1.15rem; font-weight: 800; color: var(--navy); line-height: 1.25; }
+  .prec-hero-sub { font-size: 0.8rem; color: #7C5819; font-weight: 700; margin-top: 2px; }
 
-  .search-box { margin-bottom: 10px; }
-  .list-wrap { max-height: 200px; overflow-y: auto; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; transition: max-height 0.2s ease; }
-  .list-wrap.list-tall { max-height: 380px; }
-
-  .ab-item {
-    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
-    border-bottom: 1px solid #E5E7EB; cursor: pointer;
+  /* CENTER VISUAL CARD + DUE BANNER */
+  .visual-banner {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(135deg, #F3EFE4 0%, #FDF8EB 100%);
+    border: 1.5px solid #DEC48A; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
   }
-  .ab-item.checked { background: var(--gold-light); }
-  .ab-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--gold); flex-shrink: 0; }
+  .visual-banner svg { flex-shrink: 0; }
+
+  /* ABHYASI LIST CARDS & BORDER RULES */
+  .ab-card {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 13px; margin-bottom: 9px; background: #fff;
+    border: 2px solid #E5DEC9; cursor: pointer; transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .ab-card:active { transform: scale(0.99); }
+  .ab-card.checked { background: #FBF4DF; box-shadow: 0 0 0 2px rgba(181,137,56,0.28); }
+
+  /* BORDER COLORS */
+  .b-gold   { border: 3px solid #D4A017 !important; background: #FFFCF2; }
+  .b-blue   { border: 3px solid #2563EB !important; background: #F5F9FF; }
+  .b-yellow { border: 3px solid #EAB308 !important; background: #FEFCE8; }
+  .b-orange { border: 3px solid #EA580C !important; background: #FFF7F2; }
+
+  .ab-card.checked.b-gold,
+  .ab-card.checked.b-blue,
+  .ab-card.checked.b-yellow,
+  .ab-card.checked.b-orange { background: #F2FAF4; }
+
+  .ab-chk {
+    width: 24px; height: 24px; accent-color: var(--sage); flex-shrink: 0; margin: 0;
+  }
   .avatar {
-    width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: var(--gold-light);
-    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+    width: 44px; height: 44px; border-radius: 50%; background: #EFE6D2; color: var(--navy);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem;
     overflow: hidden; flex-shrink: 0; border: 1.5px solid var(--gold);
   }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .ab-info { flex: 1; min-width: 0; }
-  .ab-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ab-sub { font-size: 13px; color: #374151; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .tag { background: #E5E7EB; color: var(--navy); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+  .ab-name { font-size: 0.98rem; font-weight: 800; color: var(--navy); word-break: break-word; }
+  .ab-sub { font-size: 0.78rem; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 3px; }
+  .tag { background: #ECE7DA; color: var(--navy); padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
+  .tag-gap { background: #1B2438; color: #FFF8E7; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; }
+  .tag-15d { background: var(--sage-soft); color: var(--sage); padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
+
+  .legend-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 0.74rem; font-weight: 700; }
+  .leg-dot { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid var(--border); padding: 3px 8px; border-radius: 99px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* BUTTONS */
+  .btn-primary {
+    width: 100%; background: var(--navy); color: #FFFDF8;
+    border: 2px solid var(--gold); padding: 14px 16px; border-radius: 13px;
+    font-size: 1.02rem; font-weight: 800; cursor: pointer; min-height: 52px;
+    box-shadow: 0 4px 12px rgba(27,36,56,0.16);
+  }
+  .btn-primary:active { transform: scale(0.99); }
+  .btn-sage {
+    width: 100%; background: var(--sage); color: #fff; border: 2px solid #1E4D38;
+    padding: 14px 16px; border-radius: 13px; font-size: 1rem; font-weight: 800;
+    cursor: pointer; min-height: 52px; box-shadow: 0 4px 12px rgba(45,106,79,0.22);
+  }
+  .btn-gold {
+    background: var(--gold); color: #fff; border: none; padding: 12px 15px;
+    border-radius: 11px; font-size: 0.92rem; font-weight: 800; cursor: pointer; white-space: nowrap; min-height: 48px;
+  }
+  .btn-outline {
+    width: 100%; background: var(--gold-soft); color: var(--navy); border: 2px solid var(--gold);
+    padding: 13px 14px; border-radius: 12px; font-size: 0.98rem; font-weight: 800; cursor: pointer; min-height: 50px;
+  }
 
   .add-row { display: flex; gap: 8px; }
-  .btn-gold {
-    background: var(--gold); color: #fff; border: none; padding: 12px 16px;
-    border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
   .chip {
-    background: var(--gold-light); border: 1.5px solid var(--gold); padding: 6px 10px;
-    border-radius: 18px; font-size: 14px; font-weight: 700; color: var(--navy);
-    display: flex; align-items: center; gap: 8px;
+    background: var(--gold-soft); border: 1.5px solid var(--gold); padding: 6px 10px;
+    border-radius: 20px; font-size: 0.84rem; font-weight: 700; color: var(--navy);
+    display: inline-flex; align-items: center; gap: 7px;
   }
-  .chip button { background: none; border: none; color: var(--err); font-size: 18px; font-weight: 800; cursor: pointer; padding: 0 2px; }
+  .chip button { background: none; border: none; color: var(--err); font-size: 1.1rem; font-weight: 800; cursor: pointer; padding: 0 2px; }
 
-  .photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .coord-box {
+    display: none; margin-top: 13px; padding: 13px;
+    border: 2px solid var(--gold); border-radius: 12px; background: #FDF9EE;
+  }
+  .total-highlight {
+    margin-top: 13px; padding: 12px 14px; border-radius: 12px;
+    background: #F6EED9; border: 2px solid var(--gold);
+  }
+  .total-highlight input { font-size: 1.2rem; font-weight: 800; }
+  .total-note { font-size: 0.78rem; color: #374151; margin-top: 5px; font-weight: 600; }
+
+  /* PHOTOS GRID */
+  .photo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 10px; }
   .p-thumb {
-    position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
-    border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; background: #F4ECD8;
+    position: relative; aspect-ratio: 1; border-radius: 9px; overflow: hidden;
+    border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
+    background: #F4ECD8; cursor: pointer;
   }
   .p-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .p-thumb button { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.8); color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 15px; cursor: pointer; }
-
-  .submit-bar {
-    position: static; background: transparent;
-    border-top: none; padding: 14px 0 28px; display: flex; justify-content: center;
-  }
-  .abhyasi-launch-btn {
-    width: 100%; display: flex; align-items: center; justify-content: space-between;
-    background: #F8F6F0; border: 2px solid var(--gold); border-radius: 12px;
-    padding: 14px 16px; cursor: pointer; text-align: left; transition: background 0.15s;
-  }
-  .abhyasi-launch-btn:active { background: #EFE8D8; }
-  .abhyasi-launch-title { font-size: 16px; font-weight: 700; color: var(--navy); }
-  .abhyasi-launch-sub { font-size: 13px; color: #4B5563; margin-top: 2px; }
-  .abhyasi-launch-pill {
-    background: var(--navy); color: #fff; font-size: 13px; font-weight: 700;
-    padding: 8px 12px; border-radius: 8px; white-space: nowrap;
-  }
-  .fs-modal-bg {
-    display: none; position: fixed; inset: 0; background: #F8F6F0; z-index: 120;
-    flex-direction: column;
-  }
-  .fs-header {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--navy); color: #fff; padding: 12px 14px; flex-shrink: 0;
-  }
-  .fs-header-title { font-size: 17px; font-weight: 700; }
-  .fs-close-x {
-    width: 44px; height: 44px; border-radius: 50%; border: none;
-    background: #DC2626; color: #fff; font-size: 26px; font-weight: 700;
-    line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 8px rgba(220,38,38,0.4);
-  }
-  .fs-search-wrap { padding: 10px 12px; background: #fff; border-bottom: 1.5px solid var(--border); flex-shrink: 0; }
-  .fs-list-body { flex: 1; overflow-y: auto; padding: 8px 40px 8px 10px; -webkit-overflow-scrolling: touch; }
-  .preview-list { margin-top: 10px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; overflow: hidden; }
-  .preview-hint { font-size: 12px; color: #6B7280; margin-top: 6px; text-align: center; }
-  .fs-footer {
-    padding: 12px 14px; background: #fff; border-top: 2px solid var(--border); flex-shrink: 0;
-  }
-  .btn-done-abhyasi {
-    width: 100%; background: #15803D; color: #fff; border: none; border-radius: 10px;
-    padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
-  }
-  /* Modern Thank You Pop-up */
-  .thanks-card {
-    position: relative; background: #fff; border-radius: 18px; padding: 24px 18px 20px;
-    width: 94%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
-    text-align: center; border-top: 6px solid #15803D;
-  }
-  .thanks-badge {
-    width: 60px; height: 60px; border-radius: 50%; background: #DCFCE7; color: #15803D;
-    font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 10px; border: 3px solid #86EFAC;
-  }
-  .thanks-pills {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 16px; text-align: left;
-  }
-  .thanks-pill {
-    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 10px;
-  }
-  .thanks-pill-lbl { font-size: 11px; color: #64748B; text-transform: uppercase; font-weight: 700; }
-  .thanks-pill-val { font-size: 14px; color: #0F172A; font-weight: 700; margin-top: 2px; word-break: break-word; }
-  .thanks-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-  .btn-wa-modern {
-    width: 100%; background: #16A34A; color: #fff; border: none; border-radius: 12px;
-    padding: 13px 16px; font-size: 15px; font-weight: 700; cursor: pointer;
-  }
-  .btn-xlsx-modern {
-    width: 100%; background: #1E3A8A; color: #fff; border: none; border-radius: 12px;
-    padding: 13px 16px; font-size: 15px; font-weight: 700; cursor: pointer;
-  }
-  .btn-submit {
-    width: 100%; max-width: 656px; background: var(--navy); color: #fff;
-    border: 2.5px solid var(--gold); padding: 14px; border-radius: 10px;
-    font-size: 18px; font-weight: 800; cursor: pointer;
+  .p-thumb .rm-p {
+    position: absolute; top: 2px; right: 2px; background: rgba(185,28,28,0.92); color: #fff;
+    border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 14px; font-weight: 800; cursor: pointer;
   }
 
+  /* PAGINATION & TOTAL BAR */
+  .pager-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 12px; padding: 10px 12px; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+  }
+  .pager-btn {
+    background: var(--navy); color: #fff; border: 1.5px solid var(--gold); border-radius: 9px;
+    padding: 9px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; min-height: 42px;
+  }
+  .pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .total-id-bar {
+    margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+    background: var(--navy); color: #FFF8E7; text-align: center;
+    font-size: 0.96rem; font-weight: 800; border: 2px solid var(--gold);
+  }
+
+  /* RAISED FLOATING NAVIGATION BAR (34px ABOVE BOTTOM EDGE FOR GRIP SAFETY) */
+  .floating-nav-wrap {
+    position: fixed; left: 0; right: 0; bottom: 34px; z-index: 65;
+    display: flex; justify-content: center; padding: 0 12px; pointer-events: none;
+  }
+  .floating-nav {
+    pointer-events: auto; width: 100%; max-width: 520px;
+    background: rgba(27, 36, 56, 0.96);
+    border: 2px solid var(--gold); border-radius: 999px;
+    padding: 6px; display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 6px;
+    box-shadow: 0 10px 26px rgba(27,36,56,0.34);
+  }
+  .nav-pill {
+    background: transparent; color: #E5DEC9; border: none; border-radius: 999px;
+    padding: 10px 6px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 50px; transition: all 0.16s ease;
+  }
+  .nav-pill.center-tab { background: rgba(181,137,56,0.22); color: #FFF8E7; }
+  .nav-pill.active {
+    background: linear-gradient(135deg, #C79A43 0%, #A97B28 100%);
+    color: #1B2438; box-shadow: 0 3px 10px rgba(212,168,83,0.45);
+  }
+  .nav-ico { font-size: 1.05rem; line-height: 1; }
+
+  /* STICKY SAVE BAR ABOVE FLOATING NAV FOR ABHYASI SITTING */
+  .sitting-save-bar {
+    position: fixed; left: 0; right: 0; bottom: 104px; z-index: 60;
+    display: none; justify-content: center; padding: 0 14px; pointer-events: none;
+  }
+  .sitting-save-bar button { pointer-events: auto; max-width: 520px; }
+
+  /* MODALS */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(17,24,39,0.72); z-index: 100;
-    display: none; align-items: center; justify-content: center; padding: 14px;
+    position: fixed; inset: 0; background: rgba(27,36,56,0.75); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 12px;
   }
   .modal {
-    background: #fff; width: 100%; max-width: 460px; border-radius: 14px;
-    padding: 18px; position: relative; max-height: 86vh; overflow-y: auto;
-    border-top: 5px solid var(--gold); font-size: 15px;
+    background: #FFFDF9; width: 100%; max-width: 520px; border-radius: 16px;
+    padding: 18px; position: relative; max-height: 88vh; overflow-y: auto;
+    border-top: 5px solid var(--gold);
+  }
+  .modal.fullscreen {
+    max-width: 680px; height: 92vh; max-height: 92vh; display: flex; flex-direction: column; padding: 14px;
   }
   .close-x {
-    position: absolute; top: 10px; right: 10px; background: #DC2626; color: #FFFFFF;
-    border: 2px solid #FEE2E2; width: 44px; height: 44px; border-radius: 50%;
-    font-size: 26px; font-weight: 800; line-height: 1;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+    position: absolute; top: 10px; right: 10px; background: #DC2626; color: #fff;
+    border: 2px solid #FEE2E2; width: 42px; height: 42px; border-radius: 50%;
+    font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
-  .close-x:active { background: #B91C1C; transform: scale(1.06); }
 
-  .status-box { padding: 12px 14px; border-radius: 8px; font-size: 15px; font-weight: 600; margin: 12px 0; line-height: 1.45; }
-  .status-ok { background: var(--green-bg); color: var(--green); border: 1.5px solid #A5D6A7; }
-  .status-warn { background: var(--warn-bg); color: var(--warn); border: 1.5px solid #FFE082; }
-  .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .btn-wa { background: #1E9E4E; color: #fff; border: none; padding: 12px; border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .btn-zip { background: var(--navy); color: #fff; border: none; padding: 12px; border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .hist-item { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+  /* BUTTON-LESS SWIPE PHOTO VIEWER */
+  .swipe-viewer {
+    position: fixed; inset: 0; background: rgba(12,16,26,0.96); z-index: 200;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    touch-action: pan-y; user-select: none;
+  }
+  .swipe-viewer img { max-width: 96vw; max-height: 82vh; border-radius: 10px; object-fit: contain; }
+  .swipe-hint { color: #F5DEB3; font-size: 0.84rem; margin-top: 12px; font-weight: 700; opacity: 0.9; }
+
+  .status-box { padding: 11px 13px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin: 10px 0; }
+  .status-ok { background: var(--sage-soft); color: var(--sage); border: 1.5px solid #A5D6A7; }
+  .status-warn { background: #FFF8E1; color: #8A5300; border: 1.5px solid #FFE082; }
+  .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .btn-wa { background: #1E9E4E; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 0.9rem; font-weight: 800; cursor: pointer; min-height: 46px; }
+  .btn-dl { background: var(--navy); color: #fff; border: 1.5px solid var(--gold); padding: 12px; border-radius: 10px; font-size: 0.9rem; font-weight: 800; cursor: pointer; min-height: 46px; }
+
+  .hold-toggle {
+    width: 100%; background: #EFEADF; color: var(--navy); border: 1.5px solid var(--border);
+    border-radius: 11px; padding: 11px 13px; font-size: 0.88rem; font-weight: 800;
+    cursor: pointer; text-align: left; display: flex; justify-content: space-between; margin-top: 12px;
+  }
+  .hist-item { border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
 </style>
 </head>
-<body translate="no" class="notranslate">
+<body>
 
+<!-- SERENE HEADER -->
 <div class="header">
-  <div class="brand">
-    <h1>Meditation Attendance</h1>
-    <small>100% Offline PWA App</small>
-  </div>
-  <div class="header-btns">
-    <button class="h-btn" onclick="openHistory()">History (5)</button>
-    <button class="h-btn" onclick="downloadReminderICS()">Reminder</button>
+  <div class="header-top">
+    <div class="brand-row">
+      <div class="lotus-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+          <path d="M32 10C39 21 41 31 32 45C23 31 25 21 32 10Z" fill="#1B2438"/>
+          <path d="M32 45C19 39 14 30 18 22C24 27 28 34 32 45Z" fill="#1B2438" opacity="0.82"/>
+          <path d="M32 45C45 39 50 30 46 22C40 27 36 34 32 45Z" fill="#1B2438" opacity="0.82"/>
+          <ellipse cx="32" cy="50" rx="15" ry="3" fill="#1B2438" opacity="0.45"/>
+        </svg>
+      </div>
+      <div class="brand">
+        <h1 id="greetingTitle">Meditation Seva</h1>
+        <small id="greetingSub">Shant man, saral seva</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="font-pill" title="Permanent Font Size">
+        <button type="button" onclick="changeFontSize(-1)">A-</button>
+        <span></span>
+        <button type="button" onclick="changeFontSize(1)">A+</button>
+      </div>
+      <button type="button" class="h-btn" onclick="openHistory()">History</button>
+    </div>
   </div>
 </div>
 
+<!-- STATUS BANNERS -->
 <div id="offlineBanner" class="banner offline">
-  <span>ऑफ़लाइन मोड — डेटा फ़ोन में सुरक्षित सेव होगा</span>
+  <span>Offline Mode — Aapka data phone mein surakshit save hoga</span>
 </div>
 <div id="pendingBanner" class="banner pending">
-  <span id="pendingText">0 एंट्री Pending है — बैकग्राउंड में अपलोड होगी</span>
-  <button class="sync-btn" onclick="syncPendingQueue()">Sync Now</button>
+  <span id="pendingText">0 entry upload hone ke liye pending hai</span>
+  <button type="button" class="sync-btn" onclick="syncAllPending()">Sync Now</button>
 </div>
 <div id="syncedBanner" class="banner synced">
-  <span>सभी एंट्री सफलतापूर्वक Google Sheet में अपलोड हो गई हैं</span>
+  <span>Sabhi entries safaltapoorvak Google Sheet mein save ho gayi hain</span>
 </div>
 
 <div class="container">
-  <div class="card">
-    <div class="card-title">सेशन की जानकारी</div>
-
-    <div style="margin-bottom:12px;">
-      <label>Preceptor चुनें</label>
-      <input type="hidden" id="preceptorSelect" value="">
-      <div class="prec-wrap" id="precWrap">
-        <button type="button" class="prec-btn" onclick="togglePreceptorMenu()">
-          <span class="prec-selected" id="precSelectedDisplay">-- Preceptor चुनें --</span>
-          <span>▼</span>
-        </button>
-        <div class="prec-menu" id="precMenu">
-          <div class="prec-search">
-            <input type="text" id="precSearchInput" placeholder="Preceptor खोजें..." oninput="renderPreceptors()">
-          </div>
-          <div id="precOptionsList"></div>
-        </div>
-      </div>
+  <!-- DAINIK SHANTI SANDESH -->
+  <div class="sandesh-card" onclick="nextShantiSandesh()">
+    <div class="sandesh-head">
+      <span>✦ DAINIK SHANTI SANDESH</span>
+      <span id="sandeshCounter">1 / 4</span>
     </div>
-
-    <div class="grid-2">
-      <div>
-        <label>तारीख़ * (पिछले 3 महीने)</label>
-        <div class="date-box-wrap" onclick="openDateCalendar(document.getElementById('dateInput'))">
-          <input type="date" id="dateInput" required onclick="openDateCalendar(this)" onchange="onDateChange(); saveDraft();" oninput="enforceDateLimit();">
-        </div>
-      </div>
-      <div>
-        <label>Center *</label>
-        <select id="centerSelect" onchange="onCenterChange(); saveDraft();">
-          <option value="">-- Center चुनें --</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="grid-2" style="margin-top:12px;">
-      <div>
-        <label>Session Type *</label>
-        <select id="sessionType" onchange="onSessionTypeChange(); saveDraft();">
-          <option value="Sunday Satsang">Sunday Satsang</option>
-          <option value="Wednesday Satsang">Wednesday Satsang</option>
-          <option value="Follow Up Session">Follow Up Session</option>
-          <option value="One Day Meditation">One Day Meditation</option>
-          <option value="Two Days Meditation">Two Days Meditation</option>
-          <option value="Three Days Meditation">Three Days Meditation</option>
-          <option value="Home Gathering">Home Gathering</option>
-          <option value="Others">Others</option>
-        </select>
-      </div>
-      <div>
-        <label>Session Time *</label>
-        <select id="sessionTime" onchange="saveDraft()">
-          <option value="Morning">Morning</option>
-          <option value="Afternoon">Afternoon</option>
-          <option value="Evening">Evening</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="grid-2" style="margin-top:12px;">
-      <div>
-        <label>Meditation Place (चुनें या नया टाइप करें)</label>
-        <input type="text" id="placeInput" list="placeDatalist" placeholder="Meditation Place टाइप करें..." oninput="onPlaceInput(); saveDraft();">
-        <datalist id="placeDatalist"></datalist>
-      </div>
-      <div id="placePinWrap" style="display:none;">
-        <label>Place Pin Code</label>
-        <input type="text" inputmode="numeric" id="placePinInput" maxlength="6" placeholder="6 अंक का पिन कोड" oninput="this.value=this.value.replace(/\D/g,''); saveDraft();">
-      </div>
-    </div>
-
-    <div id="coordinatorSection" class="coord-box">
-      <div class="card-title" style="margin-bottom:10px;">Coordinator Details</div>
-      <label>Coordinator Name (खोजें और + Add दबाएँ)</label>
-      <div class="add-row">
-        <input type="text" id="coordNameInput" list="coordNameList" placeholder="Coordinator नाम खोजें..." oninput="autoFillCoordinatorByName(); saveDraft();">
-        <datalist id="coordNameList"></datalist>
-        <button type="button" class="btn-gold" onclick="addCoordinator()">+ Add</button>
-      </div>
-      <div class="grid-2" style="margin-top:10px;">
-        <div>
-          <label>HFN ID</label>
-          <input type="text" id="coordHfnIdInput" list="coordIdList" placeholder="HFN ID खोजें..." oninput="autoFillCoordinatorById(); saveDraft();">
-          <datalist id="coordIdList"></datalist>
-        </div>
-        <div>
-          <label>Mobile Number</label>
-          <input type="tel" id="coordMobileInput" maxlength="10" placeholder="10 अंक का मोबाइल" oninput="saveDraft()">
-        </div>
-      </div>
-      <div style="margin-top:10px;">
-        <label>Pin Code</label>
-        <input type="text" inputmode="numeric" id="coordPinInput" maxlength="6" placeholder="6 अंक का पिन कोड" oninput="this.value=this.value.replace(/\D/g,''); saveDraft();">
-      </div>
-      <div id="coordChips" class="chips"></div>
-
-      <div style="margin-top:14px; padding-top:12px; border-top:1.5px dashed var(--gold);">
-        <label>Volunteer / Preceptor</label>
-        <div class="prec-wrap" id="volWrap">
-          <div class="add-row">
-            <input type="text" id="volSearchInput" placeholder="Preceptor या Abhyasi खोजें..." onfocus="openVolMenu()" oninput="renderVolOptions()">
-            <button type="button" class="btn-gold" onclick="addManualVolunteer()">+ Add</button>
-          </div>
-          <div class="prec-menu" id="volMenu"><div id="volOptionsList"></div></div>
-        </div>
-        <div id="volChips" class="chips"></div>
-      </div>
-    </div>
-
-    <div id="threeDaysParticipantWrap" style="display:none; margin-top:12px;">
-      <label id="multiDayLabel">Day-wise Participants *</label>
-      <div class="grid-3">
-        <div>
-          <label style="font-size:13px;">1st Day</label>
-          <input type="text" inputmode="numeric" id="partDay1" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 1000); updateMultiDayTotal(); saveDraft();">
-        </div>
-        <div>
-          <label style="font-size:13px;">2nd Day</label>
-          <input type="text" inputmode="numeric" id="partDay2" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 1000); updateMultiDayTotal(); saveDraft();">
-        </div>
-        <div id="day3Box">
-          <label style="font-size:13px;">3rd Day</label>
-          <input type="text" inputmode="numeric" id="partDay3" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 1000); updateMultiDayTotal(); saveDraft();">
-        </div>
-      </div>
-    </div>
-
-    <div class="total-highlight">
-      <label>Total Participants (सभी को जोड़कर) *</label>
-      <input type="text" inputmode="numeric" id="totalAbhyasi" maxlength="4" placeholder="0"
-             oninput="cleanDigitInput(this, 3000); onManualTotalInput(); saveDraft();">
-      <div class="total-note" id="totalBreakdown">Preceptor, Coordinator, Volunteer और Abhyasi अपने-आप जुड़ेंगे</div>
-    </div>
+    <div class="sandesh-msg" id="sandeshText">"Hriday ka khulapan prem paida karta hai. Jab prem hamare andar bahega to hum pavitra rahenge."</div>
+    <div class="sandesh-auth" id="sandeshAuthor">— Daaji</div>
   </div>
 
-  <div class="card" id="abhyasiCard">
-    <button type="button" class="abhyasi-launch-btn" onclick="openAbhyasiModal()">
-      <div>
-        <div class="abhyasi-launch-title">👥 अभ्यासी चुनें (<span id="selectedCount">0</span> चुने गए)</div>
-        <div class="abhyasi-launch-sub">नाम खोजने या सभी नाम चुनने के लिए यहाँ क्लिक करें</div>
-      </div>
-      <span class="abhyasi-launch-pill">लिस्ट खोलें ➔</span>
-    </button>
-    <div id="abhyasiPreview" class="preview-list" style="display:none;"></div>
+  <!-- CENTER SUMMARY TILES -->
+  <div class="summary-row">
+    <div class="sum-tile sage-t"><b id="sumTodaySit">0</b><span>Aaj ki Sittings</span></div>
+    <div class="sum-tile gold-t"><b id="sumGolden">0</b><span>Golden Regular</span></div>
+    <div class="sum-tile warn-t"><b id="sumDueCount">0</b><span>Due (ID)</span></div>
   </div>
 
-  <div class="card">
-    <div class="card-title">+ Add New अभ्यासी (<span id="newCount">0</span> / 200)</div>
-    <div class="add-row">
-      <input type="text" id="newNameInput" placeholder="नया नाम लिखें (कम से कम 3 अक्षर)" oninput="onNewAbhyasiNameInput()">
-      <button class="btn-gold" type="button" onclick="addNewAbhyasi()">+ Add</button>
-    </div>
-    <div id="newCenterWrap" style="display:none; margin-top:10px;">
+  <!-- ==================== TAB: ATTENDANCE (CENTER) ==================== -->
+  <div id="view-attendance">
+    <div class="card">
+      <div class="card-title">Session ki Jankari</div>
+
+      <!-- PRECEPTOR -->
+      <div style="margin-bottom:12px;">
+        <label>Preceptor chunein</label>
+        <input type="hidden" id="preceptorSelect" value="">
+        <div class="prec-wrap" id="precWrap">
+          <button type="button" class="prec-btn" onclick="togglePreceptorMenu('att')">
+            <span class="prec-selected" id="precSelectedDisplay">-- Preceptor chunein --</span>
+            <span>▼</span>
+          </button>
+          <div class="prec-menu" id="precMenu">
+            <div class="prec-search">
+              <input type="text" id="precSearchInput" placeholder="Preceptor khojein..." oninput="renderPreceptors('att')">
+            </div>
+            <div id="precOptionsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GOLDEN HIGHLIGHT: DATE & CENTER -->
+      <div class="grid-2" style="margin-bottom:11px;">
+        <div class="gold-focus-box">
+          <label>Tarikh (Date) *</label>
+          <div class="date-box-wrap" onclick="openDateCalendar(document.getElementById('dateInput'))">
+            <input type="date" id="dateInput" required onclick="openDateCalendar(this)" onchange="onDateChange(); saveDraft();">
+          </div>
+        </div>
+        <div class="gold-focus-box">
+          <label>Center *</label>
+          <select id="centerSelect" onchange="onCenterChange(); saveDraft();">
+            <option value="">-- Center chunein --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- GOLDEN HIGHLIGHT: SESSION TYPE & SESSION TIME -->
+      <div class="grid-2" style="margin-bottom:11px;">
+        <div class="gold-focus-box">
+          <label>Session Type *</label>
+          <select id="sessionType" onchange="onSessionTypeChange(); saveDraft();"></select>
+        </div>
+        <div style="padding:8px 0;">
+          <label>Session Time *</label>
+          <select id="sessionTime" onchange="saveDraft()">
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Evening">Evening</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- MEDITATION PLACE (MANDATORY) -->
       <div class="grid-2">
         <div>
-          <label style="font-size:14px;">ID Number (यदि हो)</label>
-          <input type="text" id="newAbhyasiIdInput" placeholder="जैसे: IN12345 (वैकल्पिक)">
+          <label>Meditation Place * (Anivarya)</label>
+          <input type="text" id="placeInput" list="placeDatalist" placeholder="Meditation Place chunein ya likhein..." oninput="onPlaceInput(); saveDraft();">
+          <datalist id="placeDatalist"></datalist>
         </div>
-        <div>
-          <label style="font-size:14px;">New Abhyasi Center (चुनें या टाइप करें)</label>
-          <input type="text" id="newAbhyasiCenterInput" list="newCenterList" placeholder="Center का नाम लिखें...">
-          <datalist id="newCenterList"></datalist>
+        <div id="placePinWrap" style="display:none;">
+          <label>Naye Place ka Pin Code</label>
+          <input type="text" inputmode="numeric" id="placePinInput" maxlength="6" placeholder="6 ank ka pin code" oninput="this.value=this.value.replace(/\D/g,''); saveDraft();">
+        </div>
+      </div>
+
+      <!-- COORDINATOR & VOLUNTEER BOX -->
+      <div id="coordinatorSection" class="coord-box">
+        <div class="card-title" style="margin-bottom:8px;">Coordinator & Volunteer Details</div>
+        <label>Coordinator Name</label>
+        <div class="add-row">
+          <input type="text" id="coordNameInput" list="coordNameList" placeholder="Coordinator naam khojein..." oninput="autoFillCoordinatorByName(); saveDraft();">
+          <datalist id="coordNameList"></datalist>
+          <button type="button" class="btn-gold" onclick="addCoordinator()">+ Add</button>
+        </div>
+        <div class="grid-2" style="margin-top:9px;">
+          <div>
+            <label>HFN ID</label>
+            <input type="text" id="coordHfnIdInput" list="coordIdList" placeholder="HFN ID..." oninput="autoFillCoordinatorById(); saveDraft();">
+            <datalist id="coordIdList"></datalist>
+          </div>
+          <div>
+            <label>Mobile Number</label>
+            <input type="tel" id="coordMobileInput" maxlength="10" placeholder="10 digit mobile" oninput="this.value=this.value.replace(/\D/g,''); saveDraft();">
+          </div>
+        </div>
+        <div style="margin-top:9px;">
+          <label>Pin Code</label>
+          <input type="text" inputmode="numeric" id="coordPinInput" maxlength="6" placeholder="6 ank pin code" oninput="this.value=this.value.replace(/\D/g,''); saveDraft();">
+        </div>
+        <div id="coordChips" class="chips"></div>
+
+        <div style="margin-top:12px; padding-top:10px; border-top:1.5px dashed var(--gold);">
+          <label>Volunteer / Preceptor</label>
+          <div class="prec-wrap" id="volWrap">
+            <div class="add-row">
+              <input type="text" id="volSearchInput" placeholder="Preceptor ya Abhyasi khojein..." onfocus="openVolMenu()" oninput="renderVolOptions()">
+              <button type="button" class="btn-gold" onclick="addManualVolunteer()">+ Add</button>
+            </div>
+            <div class="prec-menu" id="volMenu"><div id="volOptionsList"></div></div>
+          </div>
+          <div id="volChips" class="chips"></div>
+        </div>
+      </div>
+
+      <!-- MULTI-DAY PARTICIPANTS (I DAY / II DAY / III DAY) -->
+      <div id="multiDayWrap" style="display:none; margin-top:12px;">
+        <label>Day-wise Participants *</label>
+        <div class="grid-3">
+          <div>
+            <label style="font-size:0.8rem;">I Day</label>
+            <input type="text" inputmode="numeric" id="partDay1" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 4999); updateMultiDayTotal(); saveDraft();">
+          </div>
+          <div>
+            <label style="font-size:0.8rem;">II Day</label>
+            <input type="text" inputmode="numeric" id="partDay2" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 4999); updateMultiDayTotal(); saveDraft();">
+          </div>
+          <div id="day3Box">
+            <label style="font-size:0.8rem;">III Day</label>
+            <input type="text" inputmode="numeric" id="partDay3" maxlength="4" placeholder="0" oninput="cleanDigitInput(this, 4999); updateMultiDayTotal(); saveDraft();">
+          </div>
+        </div>
+      </div>
+
+      <!-- TOTAL PARTICIPANTS (0 - 4999) -->
+      <div class="total-highlight">
+        <label>Total Participants (0 - 4999) *</label>
+        <input type="text" inputmode="numeric" id="totalAbhyasi" maxlength="4" placeholder="0"
+               oninput="cleanDigitInput(this, 4999); onManualTotalInput(); saveDraft();">
+        <div class="total-note" id="totalBreakdown">Preceptor, Coordinator, Volunteer aur Abhyasi apne-aap judenge</div>
+      </div>
+    </div>
+
+    <!-- ABHYASI SELECTION BUTTON -->
+    <div class="card">
+      <div class="card-title">
+        <span>Abhyasi Upasthiti</span>
+        <span class="tag" id="selectedCountBadge">0 chune gaye</span>
+      </div>
+      <button type="button" class="btn-outline" onclick="openAbhyasiModal()">
+        👥 Abhyasi Chunein (<span id="selectedCount">0</span> Selected)
+      </button>
+    </div>
+
+    <!-- ADD NEW ABHYASI -->
+    <div class="card">
+      <div class="card-title">
+        <span>+ Add New Abhyasi</span>
+        <span class="tag"><span id="newCount">0</span> / 200</span>
+      </div>
+      <div class="add-row">
+        <input type="text" id="newNameInput" placeholder="Naya naam likhein (kam se kam 3 akshar)" oninput="onNewAbhyasiNameInput()">
+        <button type="button" class="btn-gold" onclick="addNewAbhyasi()">+ Add</button>
+      </div>
+      <div id="newCenterWrap" style="display:none; margin-top:9px;">
+        <label style="font-size:0.82rem;">New Abhyasi Center (optional)</label>
+        <input type="text" id="newAbhyasiCenterInput" list="newCenterList" placeholder="Center ka naam...">
+        <datalist id="newCenterList"></datalist>
+      </div>
+      <div id="newError" style="color:var(--err); font-size:0.82rem; font-weight:700; margin-top:6px;"></div>
+      <div id="newChips" class="chips"></div>
+    </div>
+
+    <!-- PHOTOS (MAX 5) & PDF (MAX 5 MB) -->
+    <div class="card">
+      <div class="card-title">Event Photos (Max 5) & PDF (Max 5 MB)</div>
+      <input type="file" id="photoInput" accept="image/*,application/pdf" multiple onchange="handlePhotos(this.files)">
+      <div id="photoStatus" style="font-size:0.82rem; color:var(--muted); font-weight:700; margin-top:6px;"></div>
+      <div id="photoGrid" class="photo-grid"></div>
+    </div>
+
+    <!-- SUBMIT BUTTON (SAFE GRIP MARGIN ABOVE FLOATING NAV) -->
+    <div style="margin: 10px 0 24px;">
+      <button type="button" id="submitBtn" class="btn-primary" onclick="submitAttendanceForm()">
+        ✓ Attendance Save Karein
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: ABHYASI SITTING (RIGHT) ==================== -->
+  <div id="view-sitting" style="display:none;">
+    <div class="card">
+      <!-- FULL WIDTH PRECEPTOR HERO -->
+      <div style="margin-bottom:12px;">
+        <label>Preceptor (Default Saved)</label>
+        <div class="prec-wrap" id="sitPrecWrap">
+          <button type="button" class="prec-hero" onclick="togglePreceptorMenu('sit')">
+            <div class="prec-hero-avatar" id="sitPrecAvatar">P</div>
+            <div style="flex:1; min-width:0;">
+              <div class="prec-hero-name" id="sitPrecName">Preceptor chunein</div>
+              <div class="prec-hero-sub" id="sitPrecSub">Tap karke badal sakte hain</div>
+            </div>
+            <span style="font-weight:800; color:var(--gold);">▼</span>
+          </button>
+          <div class="prec-menu" id="sitPrecMenu">
+            <div class="prec-search">
+              <input type="text" id="sitPrecSearch" placeholder="Preceptor khojein..." oninput="renderPreceptors('sit')">
+            </div>
+            <div id="sitPrecOptions"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER VISUAL + DATE (BOTH GOLDEN HIGHLIGHT, REQUIRED) -->
+      <div class="grid-2">
+        <div class="gold-focus-box">
+          <label style="display:flex; align-items:center; gap:6px;">
+            <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="22" fill="#F2E4C4" stroke="#B58938" stroke-width="2"/>
+              <circle cx="24" cy="17" r="5" fill="#1B2438"/>
+              <path d="M13 33C15 26 33 26 35 33" stroke="#1B2438" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+            Center *
+          </label>
+          <select id="sitCenterSelect" onchange="onSitCenterChange()"></select>
+        </div>
+        <div class="gold-focus-box">
+          <label>Sitting Date *</label>
+          <div class="date-box-wrap" onclick="openDateCalendar(document.getElementById('sitDateInput'))">
+            <input type="date" id="sitDateInput" required onclick="openDateCalendar(this)" onchange="renderSittingList()">
+          </div>
         </div>
       </div>
     </div>
-    <div id="newError" style="color:var(--err); font-size:14px; font-weight:600; margin-top:6px;"></div>
-    <div id="newChips" class="chips"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Abhyasi Sitting List</span>
+        <span class="tag" id="sitSelectedCount">0 Selected</span>
+      </div>
+      <div class="legend-row">
+        <span class="leg-dot"><span class="dot" style="background:#D4A017;"></span>Last 4 Sun+Wed</span>
+        <span class="leg-dot"><span class="dot" style="background:#2563EB;"></span>2/Month</span>
+        <span class="leg-dot"><span class="dot" style="background:#EA580C;"></span>1/Month</span>
+      </div>
+      <input type="text" id="sitSearchInput" placeholder="Abhyasi ka naam ya ID khojein..." oninput="renderSittingList()" style="margin-bottom:10px;">
+      <div id="sittingActiveList"></div>
+
+      <button type="button" id="holdToggleBtn" class="hold-toggle" style="display:none;" onclick="toggleHoldSection()">
+        <span id="holdToggleLabel">Pichhle 6 Din Mein Sitting Le Chuke (0)</span>
+        <span id="holdArrow">▼</span>
+      </button>
+      <div id="sittingHoldList" style="display:none; margin-top:8px;"></div>
+    </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">Event Photos & PDF (अधिकतम 4 फ़ाइलें, 10 MB तक)</div>
-    <input type="file" id="photoInput" accept="image/*,application/pdf" multiple onchange="handlePhotos(this.files)">
-    <div id="photoStatus" style="font-size:14px; color:#374151; font-weight:600; margin-top:6px;"></div>
-    <div id="photoGrid" class="photo-grid"></div>
-  </div>
-  <div class="submit-bar">
-    <button id="submitBtn" class="btn-submit" onclick="submitForm()">अटेंडेंस सेव करें</button>
-  </div>
-</div>
+  <!-- ==================== TAB: DUE SITTINGS (LEFT) ==================== -->
+  <div id="view-due" style="display:none;">
+    <div class="visual-banner">
+      <!-- TWO PEOPLE MEDITATING FACE TO FACE (LIGHTWEIGHT SERENE SVG) -->
+      <svg width="72" height="58" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+        <rect width="120" height="96" rx="14" fill="#F8EED8"/>
+        <circle cx="60" cy="40" r="24" fill="#F3D89B" opacity="0.55"/>
+        <circle cx="60" cy="40" r="14" fill="#E8C272" opacity="0.55"/>
+        <!-- Left person meditating -->
+        <circle cx="34" cy="36" r="8" fill="#1B2438"/>
+        <path d="M20 72C20 56 26 48 34 48C42 48 47 56 48 70C42 74 26 74 20 72Z" fill="#2D6A4F"/>
+        <path d="M22 72H49" stroke="#1B2438" stroke-width="3" stroke-linecap="round"/>
+        <!-- Right person meditating facing left -->
+        <circle cx="86" cy="36" r="8" fill="#1B2438"/>
+        <path d="M100 72C100 56 94 48 86 48C78 48 73 56 72 70C78 74 94 74 100 72Z" fill="#B58938"/>
+        <path d="M71 72H98" stroke="#1B2438" stroke-width="3" stroke-linecap="round"/>
+        <!-- Gentle calm aura lines -->
+        <path d="M52 44Q60 39 68 44" stroke="#8C631E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M50 52Q60 47 70 52" stroke="#8C631E" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <div>
+        <div style="font-size:1.02rem; font-weight:800; color:var(--navy);">Due Sittings (ID Abhyasis)</div>
+        <div style="font-size:0.8rem; color:#5B4A2A; font-weight:600;">Aamne-samne shant dhyan • 200 per page smart list</div>
+      </div>
+    </div>
 
-<!-- Full-screen Abhyasi Picker Pop-up -->
-<div id="abhyasiModal" class="fs-modal-bg">
-  <div class="fs-header">
-    <div class="fs-header-title">अभ्यासी चुनें (<span id="modalSelectedCount">0</span> चुने गए)</div>
-    <button type="button" class="fs-close-x" onclick="closeAbhyasiModal()" aria-label="Close">×</button>
-  </div>
-  <div class="fs-search-wrap">
-    <input type="text" id="searchInput" class="search-box" style="margin-bottom:0;"
-           placeholder="नाम, हिंदी नाम या ID के आखिरी 3 अंक खोजें..."
-           oninput="renderAbhyasiList();">
-  </div>
-  <div id="abhyasiList" class="fs-list-body">
-    <div style="padding:14px; text-align:center; color:#4B5563;">लिस्ट लोड हो रही है...</div>
-  </div>
-  <div class="fs-footer">
-    <button type="button" class="btn-done-abhyasi" onclick="closeAbhyasiModal()">✓ हो गया (<span id="doneSelectedCount">0</span> चुने गए)</button>
-  </div>
-</div>
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label>Preceptor (Default Saved)</label>
+          <select id="duePrecSelect" onchange="onDuePrefChange()"></select>
+        </div>
+        <div class="gold-focus-box">
+          <label>Center *</label>
+          <select id="dueCenterSelect" onchange="onDueCenterChange()"></select>
+        </div>
+      </div>
+    </div>
 
-<!-- New Modern Thank You Pop-up -->
-<div id="thanksModal" class="modal-bg">
-  <div class="thanks-card">
-    <button class="close-x" onclick="closeModal('thanksModal')">×</button>
-    <div class="thanks-badge">✓</div>
-    <h3 style="margin:0 0 6px; font-size:22px; color:var(--navy);">धन्यवाद!</h3>
-    <div id="thanksStatusBox" class="status-box" style="margin:8px 0 12px; font-size:13px;"></div>
-    <div id="thanksSummary"></div>
-    <div class="thanks-actions">
-      <button class="btn-wa-modern" onclick="shareEntry(currentFinishedEntry)">📲 WhatsApp Share</button>
-      <button class="btn-xlsx-modern" onclick="downloadZipPack(currentFinishedEntry)">📥 Download Excel (.xlsx)</button>
+    <div class="card">
+      <div class="card-title">
+        <span>Bakaya Sitting List</span>
+        <span class="tag" id="duePageBadge">Page 1</span>
+      </div>
+      <div class="legend-row">
+        <span class="leg-dot"><span class="dot" style="background:#D4A017;"></span>0–10 Days</span>
+        <span class="leg-dot"><span class="dot" style="background:#2563EB;"></span>11–28 Days</span>
+        <span class="leg-dot"><span class="dot" style="background:#EAB308;"></span>29d–2 Months</span>
+        <span class="leg-dot"><span class="dot" style="background:#EA580C;"></span>2+ Months</span>
+      </div>
+      <input type="text" id="dueSearchInput" placeholder="Kisi bhi ID Abhyasi ka naam ya ID khojein..." oninput="duePage=1; renderDueList();" style="margin-bottom:10px;">
+      <div id="dueListContainer"></div>
+
+      <div id="duePager" class="pager-bar" style="display:none;">
+        <button type="button" class="pager-btn" id="duePrevBtn" onclick="changeDuePage(-1)">← Previous</button>
+        <span id="dueRangeText" style="font-size:0.84rem; font-weight:800;">1 – 200</span>
+        <button type="button" class="pager-btn" id="dueNextBtn" onclick="changeDuePage(1)">Next →</button>
+      </div>
+
+      <div class="total-id-bar" id="dueTotalBar">Total ID Abhyasis: 0</div>
     </div>
   </div>
 </div>
 
+<!-- FLOATING SAVE SITTINGS BAR (VISIBLE WHEN >=1 SELECTED IN ABHYASI SITTING) -->
+<div class="sitting-save-bar" id="sittingSaveBar">
+  <button type="button" class="btn-sage" id="saveSittingsBtn" onclick="submitSelectedSittings()">
+    ✓ Save Sittings (0 Selected)
+  </button>
+</div>
+
+<!-- RAISED FLOATING NAVIGATION BAR (LEFT: DUE SITTINGS | CENTER: ATTENDANCE | RIGHT: ABHYASI SITTING) -->
+<div class="floating-nav-wrap">
+  <div class="floating-nav">
+    <button type="button" class="nav-pill" id="nav-due" onclick="switchTab('due')">
+      <span class="nav-ico">🕊️</span>
+      <span>Due Sittings</span>
+    </button>
+    <button type="button" class="nav-pill center-tab active" id="nav-attendance" onclick="switchTab('attendance')">
+      <span class="nav-ico">🪷</span>
+      <span>Attendance</span>
+    </button>
+    <button type="button" class="nav-pill" id="nav-sitting" onclick="switchTab('sitting')">
+      <span class="nav-ico">🧘</span>
+      <span>Abhyasi Sitting</span>
+    </button>
+  </div>
+</div>
+
+<!-- FULL-SCREEN ABHYASI SELECTOR MODAL (FOR ATTENDANCE) -->
+<div id="abhyasiModal" class="modal-bg">
+  <div class="modal fullscreen">
+    <button type="button" class="close-x" onclick="closeModal('abhyasiModal')">×</button>
+    <h3 style="margin:0 44px 8px 0; font-size:1.05rem;">Abhyasi Chunein (<span id="modalSelCount">0</span>)</h3>
+    <div class="legend-row" style="margin-bottom:6px;">
+      <span class="leg-dot"><span class="dot" style="background:#D4A017;"></span>Last 4 Sun+Wed</span>
+      <span class="leg-dot"><span class="dot" style="background:#2563EB;"></span>2/Month</span>
+      <span class="leg-dot"><span class="dot" style="background:#EA580C;"></span>1/Month</span>
+    </div>
+    <input type="text" id="searchInput" placeholder="Naam, Hindi naam ya ID khojein..." oninput="renderAbhyasiModalList()" style="margin-bottom:8px;">
+    <div id="abhyasiModalList" style="flex:1; overflow-y:auto; padding-right:2px;"></div>
+    <div style="padding-top:10px;">
+      <button type="button" class="btn-sage" onclick="closeModal('abhyasiModal')">✓ Ho Gaya (Done)</button>
+    </div>
+  </div>
+</div>
+
+<!-- GENTLE LOTUS THANK YOU MODAL -->
+<div id="thanksModal" class="modal-bg">
+  <div class="modal" style="text-align:center;">
+    <button type="button" class="close-x" onclick="closeModal('thanksModal')">×</button>
+    <div style="margin:6px auto 8px; width:64px; height:64px; border-radius:50%; background:var(--sage-soft); display:flex; align-items:center; justify-content:center; border:2px solid var(--gold);">
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+        <path d="M32 10C39 21 41 31 32 45C23 31 25 21 32 10Z" fill="#2D6A4F"/>
+        <path d="M32 45C19 39 14 30 18 22C24 27 28 34 32 45Z" fill="#B58938"/>
+        <path d="M32 45C45 39 50 30 46 22C40 27 36 34 32 45Z" fill="#B58938"/>
+      </svg>
+    </div>
+    <h3 id="thanksTitle" style="margin:0 0 6px; font-size:1.15rem; color:var(--navy);">Dhanyawad!</h3>
+    <div id="thanksStatusBox" class="status-box status-ok"></div>
+    <div id="thanksSummary" style="text-align:left; font-size:0.9rem; background:var(--bg); padding:11px; border-radius:10px; border:1px solid var(--border); line-height:1.55;"></div>
+    <div class="action-btns" id="thanksActionBtns">
+      <button type="button" class="btn-wa" onclick="shareEntry(currentFinishedEntry)">WhatsApp Share</button>
+      <button type="button" class="btn-dl" onclick="downloadExcelCsv(currentFinishedEntry)">Download Sheet</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2-MONTH OFFLINE HISTORY MODAL -->
 <div id="historyModal" class="modal-bg">
   <div class="modal">
-    <button class="close-x" onclick="closeModal('historyModal')">×</button>
-    <h3 style="margin:0 0 12px; font-size:19px; color:var(--navy);">पिछली एंट्री (आखिरी 5)</h3>
+    <button type="button" class="close-x" onclick="closeModal('historyModal')">×</button>
+    <h3 style="margin:0 44px 10px 0; font-size:1.05rem;">Offline History (Pichhle 2 Mahine)</h3>
     <div id="historyList"></div>
   </div>
 </div>
 
+<!-- BUTTON-LESS SWIPE PHOTO VIEWER -->
+<div id="swipeViewer" class="swipe-viewer" onclick="closeSwipeViewer()">
+  <img id="swipeImg" src="" alt="Photo Preview">
+  <div class="swipe-hint" id="swipeCounter">1 / 1 • Left/Right swipe karein • Band karne ke liye tap karein</div>
+</div>
+
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxMln2GPGsPWz-EfUFyCkK3LrTVq0RYK9nLRvI-zq0NoYrlkl3TyRR9efFdJ2u7-a0EfA/exec";
+// =========================================================================
+// APNE PRIMARY AUR BACKUP APPS SCRIPT /exec URLS YAHAN PASTE KAREIN
+// =========================================================================
+const PRIMARY_API_URL = "https://script.google.com/macros/s/AKfycbxMln2GPGsPWz-EfUFyCkK3LrTVq0RYK9nLRvI-zq0NoYrlkl3TyRR9efFdJ2u7-a0EfA/exec";
+const BACKUP_API_URL  = "PASTE_YOUR_BACKUP_APPS_SCRIPT_WEB_APP_URL_HERE";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -517,12 +851,42 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-const LS_MASTER = "hfn_pwa_master_v1";
-const LS_DRAFT = "hfn_pwa_draft_v1";
-const DB_NAME = "hfn_pwa_db_v1";
+// STORAGE KEYS
+const LS_MASTER   = "hfn_pwa_master_v5";
+const LS_DRAFT    = "hfn_pwa_draft_v5";
+const LS_FONT     = "hfn_pwa_fontsize_v5";
+const LS_PREFS    = "hfn_pwa_prefs_v5";
+const LS_DEVID    = "hfn_pwa_device_id_v1";
+const DB_NAME     = "hfn_pwa_db_v5";
+const FONT_STEPS  = [15, 17, 19, 21];
 
-let masterData = { abhyasis: [], preceptors: [], centers: [], placesByCenter: {} };
+const DEFAULT_SESSION_TYPES = [
+  "Sunday Satsang",
+  "Wednesday Satsang",
+  "Weekly Session",
+  "Follow Up Session",
+  "One Day Meditation",
+  "Two Days Meditation",
+  "Three Days Meditation",
+  "Home Gathering",
+  "Others"
+];
+
+const FALLBACK_SANDESH = [
+  { message: "Hriday ka khulapan prem paida karta hai. Jab prem hamare andar bahega to hum pavitra rahenge.", author: "Daaji" },
+  { message: "Atmavishwas ke saath vinamrata aur dayaluta bhi aavashyak hain. Dhyan humein in gunon ko viksit karne mein sahayata karta hai.", author: "Daaji" },
+  { message: "Har sambandh prem, imaandari aur khulepan se gehra hota hai.", author: "Daaji" },
+  { message: "Brahmand ko sabse accha upahar jo aap de sakte hain, wah hai aapke roopantarit sva ka upahar.", author: "Daaji" }
+];
+
+const MEDITATIVE_AVATAR_SVG = `<svg width="28" height="28" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="16" r="6" fill="#B58938"/><path d="M12 36C13 27 35 27 36 36" fill="#1B2438" opacity="0.8"/></svg>`;
+
+let masterData = {
+  abhyasis: [], preceptors: [], centers: [], placesByCenter: {},
+  defaultPlaceByCenter: {}, shantiSandesh: [], sessionMappings: {}
+};
 let selectedIds = new Set();
+let sittingSelectedIds = new Set();
 let newAbhyasis = [];
 let selectedCoordinators = [];
 let selectedVolunteers = [];
@@ -530,23 +894,17 @@ let compressedPhotos = [];
 let currentFinishedEntry = null;
 let isSyncing = false;
 let manualTotalTouched = false;
+let currentTab = "attendance";
+let duePage = 1;
+const DUE_PAGE_SIZE = 200;
+let sandeshIndex = 0;
+let persistentDeviceId = "";
+let fontStepIndex = 1; // default 17px
+let swipeIdx = 0;
+let swipeStartX = 0;
+let localSittingMap = {}; // id -> latest ISO date (offline immediate 6-day hold)
 
-function maskId(id) {
-  if (!id) return "";
-  const s = String(id).trim();
-  if (s.length <= 3) return "***";
-  if (s.length <= 5) return s.substring(0, 2) + "**" + s.substring(s.length - 2);
-  return s.substring(0, 2) + "****" + s.substring(s.length - 3);
-}
-
-function cleanDigitInput(el, maxVal) {
-  el.value = el.value.replace(/\D/g, "");
-  if (el.value !== "" && Number(el.value) > maxVal) {
-    el.value = String(maxVal);
-    alert("अधिकतम मान " + maxVal + " हो सकता है।");
-  }
-}
-
+// === 1. INDEXEDDB LAYER (RESTART-PROOF STORAGE) ===
 function openDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
@@ -554,6 +912,7 @@ function openDB() {
       const db = e.target.result;
       if (!db.objectStoreNames.contains("pending")) db.createObjectStore("pending", { keyPath: "entryId" });
       if (!db.objectStoreNames.contains("history")) db.createObjectStore("history", { keyPath: "entryId" });
+      if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv", { keyPath: "k" });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -566,6 +925,15 @@ async function dbPut(store, obj) {
     tx.objectStore(store).put(obj);
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbGet(store, key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readonly");
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = () => res(req.result || null);
+    req.onerror = () => rej(req.error);
   });
 }
 async function dbGetAll(store) {
@@ -587,26 +955,186 @@ async function dbDelete(store, key) {
   });
 }
 
+// === 2. MULTI-STORAGE UNIQUE DEVICE ID + SILENT DEVICE INFO (ZERO POP-UPS) ===
+function getCookie(name) {
+  const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+  return m ? decodeURIComponent(m[1]) : "";
+}
+function setLongCookie(name, val) {
+  const exp = new Date(Date.now() + 3650 * 86400000).toUTCString();
+  document.cookie = name + "=" + encodeURIComponent(val) + "; expires=" + exp + "; path=/; SameSite=Lax";
+}
+async function initPersistentDeviceId() {
+  let id = "";
+  try { id = localStorage.getItem(LS_DEVID) || ""; } catch (e) {}
+  if (!id) {
+    try { const rec = await dbGet("kv", LS_DEVID); if (rec && rec.v) id = rec.v; } catch (e) {}
+  }
+  if (!id) {
+    try { id = getCookie(LS_DEVID); } catch (e) {}
+  }
+  if (!id) {
+    const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+    id = "DEV_" + Date.now().toString(36).toUpperCase() + "_" + rand;
+  }
+  persistentDeviceId = id;
+  try { localStorage.setItem(LS_DEVID, id); } catch (e) {}
+  try { await dbPut("kv", { k: LS_DEVID, v: id }); } catch (e) {}
+  try { setLongCookie(LS_DEVID, id); } catch (e) {}
+}
+
+function getSilentDeviceInfo() {
+  const ua = navigator.userAgent || "";
+  let os = "Unknown OS";
+  if (/Android/i.test(ua)) {
+    const m = ua.match(/Android\s([\d.]+)/i);
+    os = "Android" + (m ? " " + m[1] : "");
+  } else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+  else if (/Windows/i.test(ua)) os = "Windows";
+  else if (/Mac/i.test(ua)) os = "Mac";
+
+  let browser = "Browser";
+  if (/Edg\//i.test(ua)) browser = "Edge";
+  else if (/Chrome\//i.test(ua)) browser = "Chrome";
+  else if (/Safari\//i.test(ua)) browser = "Safari";
+  else if (/Firefox\//i.test(ua)) browser = "Firefox";
+
+  const scr = (window.screen ? `${screen.width}x${screen.height}` : "");
+  const modelMatch = ua.match(/;\s*([^;)]+)\s+Build\//i);
+  const model = modelMatch ? modelMatch[1].trim() : "";
+  return [model, os, browser, scr].filter(Boolean).join(" | ");
+}
+
+// === 3. PERMANENT FONT SIZE (A- / A+) ===
+async function loadPermanentFontSize() {
+  let savedIdx = null;
+  try {
+    const ls = localStorage.getItem(LS_FONT);
+    if (ls !== null) savedIdx = Number(ls);
+  } catch (e) {}
+  if (savedIdx === null || isNaN(savedIdx)) {
+    try {
+      const rec = await dbGet("kv", LS_FONT);
+      if (rec && typeof rec.v === "number") savedIdx = rec.v;
+    } catch (e) {}
+  }
+  if (savedIdx !== null && savedIdx >= 0 && savedIdx < FONT_STEPS.length) {
+    fontStepIndex = savedIdx;
+  }
+  applyFontSize();
+}
+function applyFontSize() {
+  document.documentElement.style.setProperty("--base-fs", FONT_STEPS[fontStepIndex] + "px");
+}
+async function changeFontSize(delta) {
+  fontStepIndex = Math.max(0, Math.min(FONT_STEPS.length - 1, fontStepIndex + delta));
+  applyFontSize();
+  try { localStorage.setItem(LS_FONT, String(fontStepIndex)); } catch (e) {}
+  try { await dbPut("kv", { k: LS_FONT, v: fontStepIndex }); } catch (e) {}
+}
+
+// === 4. DEFAULT PREFS (PRECEPTOR & CENTER PERSISTENCE) ===
+async function saveDefaultPrefs(partial) {
+  const cur = await loadDefaultPrefs();
+  const next = { ...cur, ...partial };
+  try { localStorage.setItem(LS_PREFS, JSON.stringify(next)); } catch (e) {}
+  try { await dbPut("kv", { k: LS_PREFS, v: next }); } catch (e) {}
+  updateGreeting(next.preceptor || "");
+}
+async function loadDefaultPrefs() {
+  try {
+    const raw = localStorage.getItem(LS_PREFS);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  try {
+    const rec = await dbGet("kv", LS_PREFS);
+    if (rec && rec.v) return rec.v;
+  } catch (e) {}
+  return {};
+}
+
+function updateGreeting(precName) {
+  const hr = new Date().getHours();
+  let greet = "Namaskar";
+  if (hr < 12) greet = "Suprabhat";
+  else if (hr >= 17) greet = "Shubh Sandhya";
+  document.getElementById("greetingTitle").textContent = precName ? `${greet}, ${precName} ji` : `${greet} • Meditation Seva`;
+  document.getElementById("greetingSub").textContent = "Shant man • 100% Offline Seva App";
+}
+
+// === 5. DUAL BACKEND AUTO-FAILOVER FETCH ===
+function getConfiguredUrls() {
+  return [PRIMARY_API_URL, BACKUP_API_URL].filter(u => u && !u.includes("PASTE_YOUR"));
+}
+async function fetchWithTimeout(url, options, timeoutMs = 12000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: ctrl.signal });
+    clearTimeout(t);
+    return res;
+  } catch (e) {
+    clearTimeout(t);
+    throw e;
+  }
+}
+async function apiGet(queryStr) {
+  const urls = getConfiguredUrls();
+  if (!urls.length) return null;
+  for (const url of urls) {
+    try {
+      const r = await fetchWithTimeout(url + queryStr, { method: "GET" }, 12000);
+      const data = await r.json();
+      if (data && data.status !== "ERROR") return data;
+    } catch (e) {}
+  }
+  return null;
+}
+async function apiPost(bodyObj) {
+  const urls = getConfiguredUrls();
+  if (!urls.length) return null;
+  for (const url of urls) {
+    try {
+      const r = await fetchWithTimeout(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(bodyObj)
+      }, 14000);
+      const data = await r.json();
+      if (data) return data;
+    } catch (e) {}
+  }
+  return null;
+}
+
+// === 6. INITIALIZATION ===
 window.addEventListener("load", async () => {
+  await loadPermanentFontSize();
+  await initPersistentDeviceId();
+  await loadLocalSittingMap();
   setDateLimits();
   updateOnlineUI();
-  loadCachedMaster();
-  loadDraft();
+  await loadCachedMaster();
+  await loadDraft();
+  const prefs = await loadDefaultPrefs();
+  applySavedPrefs(prefs);
+  renderShantiSandesh();
   onSessionTypeChange();
   onPlaceInput();
   recalcAutoTotal();
+  updateSummaryTiles();
   await updatePendingBanner();
 
   if (navigator.onLine) {
     fetchMasterFromServer();
-    syncPendingQueue();
+    syncAllPending();
   }
 });
 
 window.addEventListener("online", () => {
   updateOnlineUI();
   fetchMasterFromServer();
-  syncPendingQueue();
+  syncAllPending();
 });
 window.addEventListener("offline", updateOnlineUI);
 
@@ -614,162 +1142,724 @@ function updateOnlineUI() {
   document.getElementById("offlineBanner").style.display = navigator.onLine ? "none" : "flex";
 }
 
+async function loadLocalSittingMap() {
+  try {
+    const rec = await dbGet("kv", "local_sittings");
+    if (rec && rec.v) localSittingMap = rec.v;
+  } catch (e) {}
+}
+async function saveLocalSittingMap() {
+  try { await dbPut("kv", { k: "local_sittings", v: localSittingMap }); } catch (e) {}
+}
+
+// === 7. DAINIK SHANTI SANDESH ===
+function getSandeshPool() {
+  return (masterData.shantiSandesh && masterData.shantiSandesh.length) ? masterData.shantiSandesh : FALLBACK_SANDESH;
+}
+function renderShantiSandesh() {
+  const pool = getSandeshPool();
+  if (!pool.length) return;
+  const daySeed = Math.floor(Date.now() / 86400000);
+  const idx = (daySeed + sandeshIndex) % pool.length;
+  const item = pool[idx];
+  document.getElementById("sandeshText").textContent = `"${item.message}"`;
+  document.getElementById("sandeshAuthor").textContent = `— ${item.author || "Daaji"}`;
+  document.getElementById("sandeshCounter").textContent = `${idx + 1} / ${pool.length}`;
+}
+function nextShantiSandesh() {
+  sandeshIndex++;
+  renderShantiSandesh();
+}
+
+// === 8. TAB SWITCHING ===
+function switchTab(tab) {
+  currentTab = tab;
+  ["attendance", "sitting", "due"].forEach(t => {
+    document.getElementById("view-" + t).style.display = (t === tab) ? "block" : "none";
+    document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+  });
+  updateSittingSaveBar();
+  if (tab === "sitting") renderSittingList();
+  if (tab === "due") renderDueList();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// === 9. DATES, SESSION TYPE MAPPING & PLACE AUTO-SELECT ===
+function todayIsoStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
 function openDateCalendar(input) {
   if (input && typeof input.showPicker === "function") {
     try { input.showPicker(); } catch (e) {}
   }
 }
-
 function setDateLimits() {
-  const dIn = document.getElementById("dateInput");
   const today = new Date();
   const minDate = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
   const fmt = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  dIn.max = fmt(today);
-  dIn.min = fmt(minDate);
-  if (!dIn.value) dIn.value = fmt(today);
-  onDateChange();
+  const maxS = fmt(today), minS = fmt(minDate);
+
+  ["dateInput", "sitDateInput"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.max = maxS; el.min = minS;
+    if (!el.value) el.value = maxS;
+  });
 }
 
-function enforceDateLimit() {
-  const dIn = document.getElementById("dateInput");
-  if (!dIn.value) return;
-  if (dIn.max && dIn.value > dIn.max) {
-    dIn.value = dIn.max;
-    alert("भविष्य की तारीख़ नहीं चुनी जा सकती।");
-  } else if (dIn.min && dIn.value < dIn.min) {
-    dIn.value = dIn.min;
-    alert("केवल पिछले 3 महीने की तारीख़ ही मान्य है।");
-  }
+function getMappingForCenter(center) {
+  const maps = masterData.sessionMappings || {};
+  return maps[center] || maps["ALL"] || null;
+}
+
+function populateSessionTypesForCenter(center) {
+  const sel = document.getElementById("sessionType");
+  const prev = sel.value;
+  const m = getMappingForCenter(center);
+  const types = (m && m.allowed && m.allowed.length) ? m.allowed : DEFAULT_SESSION_TYPES;
+  sel.innerHTML = types.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  if (prev && types.includes(prev)) sel.value = prev;
 }
 
 function onDateChange() {
-  enforceDateLimit();
-  const val = document.getElementById("dateInput").value;
-  if (!val) return;
-  const day = new Date(val + "T00:00:00").getDay();
-  if (day === 3) {
-    document.getElementById("sessionType").value = "Wednesday Satsang";
-    document.getElementById("sessionTime").value = "Evening";
-  } else {
-    if (day === 0) document.getElementById("sessionType").value = "Sunday Satsang";
-    document.getElementById("sessionTime").value = "Morning";
-  }
+  const dIn = document.getElementById("dateInput");
+  if (!dIn.value) return;
+  if (dIn.max && dIn.value > dIn.max) dIn.value = dIn.max;
+  if (dIn.min && dIn.value < dIn.min) dIn.value = dIn.min;
+
+  const day = new Date(dIn.value + "T00:00:00").getDay();
+  const center = document.getElementById("centerSelect").value;
+  const m = getMappingForCenter(center);
+  const sel = document.getElementById("sessionType");
+
+  let defType = "Follow Up Session";
+  if (day === 0) defType = (m && m.defSun) || "Sunday Satsang";
+  else if (day === 3) defType = (m && m.defWed) || "Wednesday Satsang";
+  else defType = (m && m.defOther) || "Follow Up Session";
+
+  if (Array.from(sel.options).some(o => o.value === defType)) sel.value = defType;
+  document.getElementById("sessionTime").value = (day === 3) ? "Evening" : "Morning";
   onSessionTypeChange();
+}
+
+function onSessionTypeChange() {
+  const sType = document.getElementById("sessionType").value;
+  if (sType === "Wednesday Satsang") document.getElementById("sessionTime").value = "Evening";
+  else if (sType === "Sunday Satsang") document.getElementById("sessionTime").value = "Morning";
+
+  const coordTypes = ["One Day Meditation", "Two Days Meditation", "Three Days Meditation", "Home Gathering", "Follow Up Session", "Others"];
+  document.getElementById("coordinatorSection").style.display = coordTypes.includes(sType) ? "block" : "none";
+
+  const isTwo = (sType === "Two Days Meditation");
+  const isThree = (sType === "Three Days Meditation");
+  document.getElementById("multiDayWrap").style.display = (isTwo || isThree) ? "block" : "none";
+  document.getElementById("day3Box").style.display = isThree ? "block" : "none";
+  if (isTwo) document.getElementById("partDay3").value = "";
+  recalcAutoTotal();
 }
 
 function onPlaceInput() {
   const val = document.getElementById("placeInput").value.trim();
   const center = document.getElementById("centerSelect").value;
   const pinWrap = document.getElementById("placePinWrap");
-  if (!val) {
-    pinWrap.style.display = "none";
-    document.getElementById("placePinInput").value = "";
+  if (!val) { pinWrap.style.display = "none"; document.getElementById("placePinInput").value = ""; return; }
+  const saved = (masterData.placesByCenter && masterData.placesByCenter[center]) || [];
+  const exists = saved.some(p => p.trim().toLowerCase() === val.toLowerCase());
+  pinWrap.style.display = exists ? "none" : "block";
+  if (exists) document.getElementById("placePinInput").value = "";
+}
+
+// === 10. MASTER DATA LOAD & APPLY ===
+async function loadCachedMaster() {
+  try {
+    const raw = localStorage.getItem(LS_MASTER);
+    if (raw) { masterData = JSON.parse(raw); applyMasterData(); return; }
+  } catch (e) {}
+  try {
+    const rec = await dbGet("kv", LS_MASTER);
+    if (rec && rec.v) { masterData = rec.v; applyMasterData(); }
+  } catch (e) {}
+}
+
+async function fetchMasterFromServer() {
+  const data = await apiGet("?action=getData");
+  if (data && data.abhyasis) {
+    masterData = data;
+    try { localStorage.setItem(LS_MASTER, JSON.stringify(data)); } catch (e) {}
+    try { await dbPut("kv", { k: LS_MASTER, v: data }); } catch (e) {}
+    applyMasterData();
+    const prefs = await loadDefaultPrefs();
+    applySavedPrefs(prefs);
+  }
+}
+
+function applyMasterData() {
+  populateCenters();
+  populateSessionTypesForCenter(document.getElementById("centerSelect").value);
+  populatePlacesByCenter(false);
+  renderPreceptors("att");
+  renderPreceptors("sit");
+  populateDuePreceptors();
+  populateCoordinatorLists();
+  renderShantiSandesh();
+  updateSummaryTiles();
+  if (currentTab === "sitting") renderSittingList();
+  if (currentTab === "due") renderDueList();
+}
+
+function applySavedPrefs(prefs) {
+  if (!prefs) return;
+  if (prefs.preceptor) {
+    const pObj = (masterData.preceptors || []).find(p => p.name === prefs.preceptor) || { name: prefs.preceptor, center: prefs.center || "", photo: "" };
+    setPreceptorUI(pObj.name, pObj.photo || "");
+    updateGreeting(pObj.name);
+  }
+  if (prefs.center) {
+    ["centerSelect", "sitCenterSelect", "dueCenterSelect"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && Array.from(el.options).some(o => o.value === prefs.center)) el.value = prefs.center;
+    });
+    populateSessionTypesForCenter(prefs.center);
+    populatePlacesByCenter(true);
+  }
+  const dPrec = document.getElementById("duePrecSelect");
+  if (dPrec && prefs.preceptor && Array.from(dPrec.options).some(o => o.value === prefs.preceptor)) {
+    dPrec.value = prefs.preceptor;
+  }
+  onDateChange();
+  updateSummaryTiles();
+}
+
+function populateCenters() {
+  const centers = masterData.centers || [];
+  const opts = '<option value="">-- Center chunein --</option>' + centers.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  ["centerSelect", "sitCenterSelect", "dueCenterSelect"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = opts;
+    if (cur) sel.value = cur;
+  });
+  document.getElementById("newCenterList").innerHTML = centers.map(c => `<option value="${esc(c)}"></option>`).join("");
+}
+
+function populateDuePreceptors() {
+  const sel = document.getElementById("duePrecSelect");
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">-- Preceptor chunein --</option>' +
+    (masterData.preceptors || []).map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
+  if (cur) sel.value = cur;
+}
+
+function onCenterChange() {
+  const center = document.getElementById("centerSelect").value;
+  populateSessionTypesForCenter(center);
+  populatePlacesByCenter(true);
+  onDateChange();
+  saveDefaultPrefs({ center });
+  document.getElementById("sitCenterSelect").value = center;
+  document.getElementById("dueCenterSelect").value = center;
+  updateSummaryTiles();
+}
+
+function populatePlacesByCenter(autoFillDefault) {
+  const center = document.getElementById("centerSelect").value;
+  const places = (masterData.placesByCenter && masterData.placesByCenter[center]) || [];
+  document.getElementById("placeDatalist").innerHTML = places.map(p => `<option value="${esc(p)}"></option>`).join("");
+
+  const pIn = document.getElementById("placeInput");
+  if (autoFillDefault && center) {
+    const defP = (masterData.defaultPlaceByCenter && masterData.defaultPlaceByCenter[center]) || (places.length === 1 ? places[0] : "");
+    if (defP) pIn.value = defP;
+  }
+  onPlaceInput();
+}
+
+// === 11. PRECEPTOR SELECTOR (SHARED DEFAULT SAVE) ===
+function togglePreceptorMenu(mode) {
+  const menuId = mode === "sit" ? "sitPrecMenu" : "precMenu";
+  const searchId = mode === "sit" ? "sitPrecSearch" : "precSearchInput";
+  const menu = document.getElementById(menuId);
+  const isOpen = menu.style.display === "block";
+  menu.style.display = isOpen ? "none" : "block";
+  if (!isOpen) {
+    renderPreceptors(mode);
+    setTimeout(() => document.getElementById(searchId).focus(), 40);
+  }
+}
+
+document.addEventListener("click", (e) => {
+  if (!document.getElementById("precWrap").contains(e.target)) document.getElementById("precMenu").style.display = "none";
+  if (!document.getElementById("sitPrecWrap").contains(e.target)) document.getElementById("sitPrecMenu").style.display = "none";
+  if (!document.getElementById("volWrap").contains(e.target)) document.getElementById("volMenu").style.display = "none";
+});
+
+function renderPreceptors(mode) {
+  const q = (document.getElementById(mode === "sit" ? "sitPrecSearch" : "precSearchInput").value || "").trim().toLowerCase();
+  const list = (masterData.preceptors || []).filter(p =>
+    !q || (p.name || "").toLowerCase().includes(q) || (p.nameHi || "").toLowerCase().includes(q) || (p.center || "").toLowerCase().includes(q)
+  );
+  let html = `<div class="prec-opt" onclick="selectPreceptor('', '', '')"><span>-- Preceptor chunein --</span></div>`;
+  html += list.map(p => {
+    const ini = (p.name || "P").charAt(0).toUpperCase();
+    const img = p.photo ? `<img src="${esc(p.photo)}" onerror="this.remove()">` : ini;
+    return `<div class="prec-opt" onclick="selectPreceptor('${jsEsc(p.name)}','${jsEsc(p.center)}','${jsEsc(p.photo)}')">
+      <div class="prec-avatar">${img}</div>
+      <div><div style="font-weight:800;">${esc(p.name)} ${p.nameHi ? '• ' + esc(p.nameHi) : ''}</div><div style="font-size:0.78rem; color:#4B5563;">Center: ${esc(p.center || '-')}</div></div>
+    </div>`;
+  }).join("");
+  document.getElementById(mode === "sit" ? "sitPrecOptions" : "precOptionsList").innerHTML = html;
+}
+
+function setPreceptorUI(name, photo) {
+  document.getElementById("preceptorSelect").value = name || "";
+  const disp = document.getElementById("precSelectedDisplay");
+  const sitAv = document.getElementById("sitPrecAvatar");
+  const sitNm = document.getElementById("sitPrecName");
+  const dSel = document.getElementById("duePrecSelect");
+
+  if (!name) {
+    disp.innerHTML = "-- Preceptor chunein --";
+    sitAv.innerHTML = "P";
+    sitNm.textContent = "Preceptor chunein";
+  } else {
+    const imgHtml = photo ? `<img src="${esc(photo)}" onerror="this.remove()">` : esc(name.charAt(0).toUpperCase());
+    disp.innerHTML = `<div class="prec-avatar">${imgHtml}</div><span>${esc(name)}</span>`;
+    sitAv.innerHTML = imgHtml;
+    sitNm.textContent = name;
+    if (dSel && Array.from(dSel.options).some(o => o.value === name)) dSel.value = name;
+  }
+}
+
+function selectPreceptor(name, center, photo, skipCenter) {
+  setPreceptorUI(name, photo);
+  document.getElementById("precMenu").style.display = "none";
+  document.getElementById("sitPrecMenu").style.display = "none";
+
+  const prefUpdate = { preceptor: name };
+  if (!skipCenter && center) {
+    const cSel = document.getElementById("centerSelect");
+    if (Array.from(cSel.options).some(o => o.value === center)) {
+      cSel.value = center;
+      document.getElementById("sitCenterSelect").value = center;
+      document.getElementById("dueCenterSelect").value = center;
+      populateSessionTypesForCenter(center);
+      populatePlacesByCenter(true);
+      prefUpdate.center = center;
+    }
+  }
+  saveDefaultPrefs(prefUpdate);
+  manualTotalTouched = false;
+  recalcAutoTotal();
+  saveDraft();
+  if (currentTab === "sitting") renderSittingList();
+  if (currentTab === "due") renderDueList();
+}
+
+// === 12. TIME GAP FORMATTER (STRICTLY DAYS / MONTHS / YEARS — NEVER 'WEEK') ===
+function getEffectiveLastSitting(ab) {
+  const srv = ab.lastSittingDate || "";
+  const loc = localSittingMap[ab.id] || "";
+  if (loc && (!srv || loc > srv)) return loc;
+  return srv;
+}
+
+function daysSinceIso(isoDate, refIso) {
+  if (!isoDate) return null;
+  const d1 = new Date(isoDate + "T00:00:00").getTime();
+  const d2 = new Date((refIso || todayIsoStr()) + "T00:00:00").getTime();
+  if (isNaN(d1) || isNaN(d2)) return null;
+  return Math.max(0, Math.floor((d2 - d1) / 86400000));
+}
+
+function formatSittingGap(days) {
+  if (days === null || days === undefined) return "No Sitting Yet";
+  if (days === 0) return "Aaj (0 Days)";
+  if (days === 1) return "1 Day";
+  if (days <= 28) return days + " Days";
+  if (days < 365) {
+    const m = Math.max(1, Math.floor(days / 30));
+    return m === 1 ? "1 Month" : (m + " Months");
+  }
+  const y = Math.floor(days / 365);
+  return y === 1 ? "1 Year" : (y + " Years");
+}
+
+function getAttendanceBorderClass(ab) {
+  if (ab.border === "gold") return "b-gold";
+  if (ab.border === "blue") return "b-blue";
+  if (ab.border === "orange") return "b-orange";
+  return "";
+}
+
+function getDueBorderClass(days) {
+  if (days === null || days > 60) return "b-orange"; // > 2 months or never
+  if (days <= 10) return "b-gold";                   // 0 to 10 days
+  if (days <= 28) return "b-blue";                   // 11 to 28 days
+  return "b-yellow";                                 // 29 days to 2 months
+}
+
+function avatarHtml(ab) {
+  return ab.photo ? `<img src="${esc(ab.photo)}" loading="lazy" onerror="this.parentElement.innerHTML=MEDITATIVE_AVATAR_SVG">` : MEDITATIVE_AVATAR_SVG;
+}
+
+// === 13. SUMMARY TILES ===
+function updateSummaryTiles() {
+  const center = document.getElementById("centerSelect").value || document.getElementById("sitCenterSelect").value;
+  const list = (masterData.abhyasis || []).filter(a => !center || a.center === center);
+  const today = todayIsoStr();
+  let todaySit = 0, golden = 0, dueId = 0;
+
+  for (const a of list) {
+    if (a.border === "gold") golden++;
+    const last = getEffectiveLastSitting(a);
+    if (last === today) todaySit++;
+    if (a.hasId) {
+      const d = daysSinceIso(last, today);
+      if (d === null || d > 10) dueId++;
+    }
+  }
+  document.getElementById("sumTodaySit").textContent = todaySit;
+  document.getElementById("sumGolden").textContent = golden;
+  document.getElementById("sumDueCount").textContent = dueId;
+}
+
+// === 14. ATTENDANCE: FULL-SCREEN ABHYASI MODAL ===
+function openAbhyasiModal() {
+  document.getElementById("abhyasiModal").style.display = "flex";
+  renderAbhyasiModalList();
+}
+
+function renderAbhyasiModalList() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const center = document.getElementById("centerSelect").value;
+  const wrap = document.getElementById("abhyasiModalList");
+
+  let list = masterData.abhyasis || [];
+  if (center && !q) list = list.filter(a => a.center === center);
+  if (q) {
+    list = list.filter(a =>
+      (a.name || "").toLowerCase().includes(q) ||
+      (a.nameHi || "").toLowerCase().includes(q) ||
+      String(a.id || "").toLowerCase().includes(q)
+    );
+  }
+  // Sort selected & golden regulars near top
+  list = list.slice().sort((a, b) => (a.pTier || 6) - (b.pTier || 6) || (a.name || "").localeCompare(b.name || ""));
+
+  if (!list.length) {
+    wrap.innerHTML = '<div style="padding:18px; text-align:center; color:#4B5563;">Koi abhyasi nahi mila</div>';
     return;
   }
-  const savedPlaces = (masterData.placesByCenter && masterData.placesByCenter[center]) ? masterData.placesByCenter[center] : [];
-  const existsInList = savedPlaces.some(p => p.trim().toLowerCase() === val.toLowerCase());
-  if (existsInList) {
-    pinWrap.style.display = "none";
-    document.getElementById("placePinInput").value = "";
-  } else {
-    pinWrap.style.display = "block";
-  }
+
+  wrap.innerHTML = list.slice(0, 200).map(a => {
+    const isChk = selectedIds.has(a.id);
+    const bCls = getAttendanceBorderClass(a);
+    return `<div class="ab-card ${bCls} ${isChk ? 'checked' : ''}" onclick="toggleAbhyasi('${jsEsc(a.id)}')">
+      <input type="checkbox" class="ab-chk" ${isChk ? 'checked' : ''} onclick="event.stopPropagation(); toggleAbhyasi('${jsEsc(a.id)}')">
+      <div class="avatar">${avatarHtml(a)}</div>
+      <div class="ab-info">
+        <div class="ab-name">${esc(a.name)} ${a.nameHi ? '• ' + esc(a.nameHi) : ''}</div>
+        <div class="ab-sub">
+          ${a.hasId ? `<span>ID: ${esc(maskId(a.id))}</span>` : ''}
+          <span class="tag">${esc(a.center || '-')}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  updateCounts();
 }
 
-function scrollAbhyasiToTop() {
-  const card = document.getElementById("abhyasiCard");
-  if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function onManualTotalInput() {
-  manualTotalTouched = (document.getElementById("totalAbhyasi").value.trim() !== "");
-}
-
-function recalcAutoTotal() {
-  const sType = document.getElementById("sessionType").value;
-  const isTwoDay = (sType === "Two Days Meditation");
-  const isThreeDay = (sType === "Three Days Meditation");
-
-  const precCount = document.getElementById("preceptorSelect").value.trim() ? 1 : 0;
-  const coordCount = selectedCoordinators.length;
-  const volCount = selectedVolunteers.length;
-  const abhCount = selectedIds.size + newAbhyasis.length;
-  const peopleTotal = precCount + coordCount + volCount + abhCount;
-  const noteEl = document.getElementById("totalBreakdown");
-
-  if (isTwoDay || isThreeDay) {
-    const d1 = Number(document.getElementById("partDay1").value || 0);
-    const d2 = Number(document.getElementById("partDay2").value || 0);
-    const d3 = isThreeDay ? Number(document.getElementById("partDay3").value || 0) : 0;
-    const daySum = d1 + d2 + d3;
-    const finalSum = daySum > 0 ? daySum : peopleTotal;
-    if (!manualTotalTouched || daySum > 0) document.getElementById("totalAbhyasi").value = finalSum;
-    noteEl.textContent = isThreeDay
-      ? `1st Day (${d1}) + 2nd Day (${d2}) + 3rd Day (${d3}) | जुड़े लोग: ${peopleTotal}`
-      : `1st Day (${d1}) + 2nd Day (${d2}) | जुड़े लोग: ${peopleTotal}`;
-  } else {
-    if (!manualTotalTouched) document.getElementById("totalAbhyasi").value = peopleTotal;
-    const parts = [];
-    if (precCount) parts.push(`Preceptor: ${precCount}`);
-    if (coordCount) parts.push(`Coordinator: ${coordCount}`);
-    if (volCount) parts.push(`Volunteer: ${volCount}`);
-    if (abhCount) parts.push(`Abhyasi: ${abhCount}`);
-    noteEl.textContent = parts.length ? parts.join(" + ") : "Preceptor, Coordinator, Volunteer और Abhyasi अपने-आप जुड़ेंगे";
-  }
-}
-
-function updateMultiDayTotal() { manualTotalTouched = false; recalcAutoTotal(); }
-
-function onSessionTypeChange() {
-  const sType = document.getElementById("sessionType").value;
-  document.getElementById("sessionTime").value = (sType === "Wednesday Satsang") ? "Evening" : "Morning";
-
-  const tallTypes = ["Sunday Satsang", "Wednesday Satsang", "Follow Up Session"];
-  const listWrap = document.getElementById("abhyasiList");
-  if (listWrap) {
-    if (tallTypes.includes(sType)) listWrap.classList.add("list-tall");
-    else listWrap.classList.remove("list-tall");
-  }
-
-  const coordTypes = ["One Day Meditation", "Two Days Meditation", "Three Days Meditation", "Home Gathering", "Follow Up Session", "Others"];
-  document.getElementById("coordinatorSection").style.display = coordTypes.includes(sType) ? "block" : "none";
-
-  const isTwoDay = (sType === "Two Days Meditation");
-  const isThreeDay = (sType === "Three Days Meditation");
-  document.getElementById("threeDaysParticipantWrap").style.display = (isTwoDay || isThreeDay) ? "block" : "none";
-  document.getElementById("day3Box").style.display = isThreeDay ? "block" : "none";
-  if (isTwoDay) document.getElementById("partDay3").value = "";
+function toggleAbhyasi(id) {
+  if (selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+  renderAbhyasiModalList();
+  manualTotalTouched = false;
   recalcAutoTotal();
+  saveDraft();
 }
 
+function updateCounts() {
+  document.getElementById("selectedCount").textContent = selectedIds.size;
+  document.getElementById("modalSelCount").textContent = selectedIds.size;
+  document.getElementById("selectedCountBadge").textContent = selectedIds.size + " chune gaye";
+  document.getElementById("newCount").textContent = newAbhyasis.length;
+}
+
+// === 15. ABHYASI SITTING TAB (6-DAY HOLD, 7TH-DAY ROTATION, 15-DAY RULE, MULTI-SELECT) ===
+function onSitCenterChange() {
+  const c = document.getElementById("sitCenterSelect").value;
+  saveDefaultPrefs({ center: c });
+  document.getElementById("centerSelect").value = c;
+  document.getElementById("dueCenterSelect").value = c;
+  sittingSelectedIds.clear();
+  updateSittingSaveBar();
+  renderSittingList();
+  updateSummaryTiles();
+}
+
+function renderSittingList() {
+  const center = document.getElementById("sitCenterSelect").value;
+  const refDate = document.getElementById("sitDateInput").value || todayIsoStr();
+  const q = (document.getElementById("sitSearchInput").value || "").trim().toLowerCase();
+  const activeEl = document.getElementById("sittingActiveList");
+  const holdEl = document.getElementById("sittingHoldList");
+  const holdBtn = document.getElementById("holdToggleBtn");
+
+  if (!center && !q) {
+    activeEl.innerHTML = '<div style="padding:14px; text-align:center; color:#4B5563;">Kripya upar apna Center chunein.</div>';
+    holdBtn.style.display = "none";
+    return;
+  }
+
+  let list = (masterData.abhyasis || []).filter(a => (!center || a.center === center));
+  if (q) {
+    list = list.filter(a =>
+      (a.name || "").toLowerCase().includes(q) ||
+      (a.nameHi || "").toLowerCase().includes(q) ||
+      String(a.id || "").toLowerCase().includes(q)
+    );
+  }
+
+  const activeList = [];
+  const holdList = [];
+
+  for (const a of list) {
+    const lastSit = getEffectiveLastSitting(a);
+    const days = daysSinceIso(lastSit, refDate);
+    const in6DayHold = (days !== null && days <= 6);
+
+    // Priority tier: if 15-day regular (even without ID) and >= 7 days, boost ahead of non-ID others
+    let effectiveTier = a.pTier || 6;
+    if (a.regular15d && !in6DayHold && effectiveTier > 4) effectiveTier = 4.5;
+
+    const item = { ab: a, days, effectiveTier };
+    if (in6DayHold && !q) holdList.push(item);
+    else activeList.push(item);
+  }
+
+  const sorter = (x, y) => (x.effectiveTier - y.effectiveTier) || (x.ab.name || "").localeCompare(y.ab.name || "");
+  activeList.sort(sorter);
+  holdList.sort((x, y) => (y.days || 0) - (x.days || 0));
+
+  const renderCard = ({ ab, days }) => {
+    const isChk = sittingSelectedIds.has(ab.id);
+    const bCls = getAttendanceBorderClass(ab);
+    const gapTxt = formatSittingGap(days);
+    return `<div class="ab-card ${bCls} ${isChk ? 'checked' : ''}" onclick="toggleSittingAbhyasi('${jsEsc(ab.id)}')">
+      <input type="checkbox" class="ab-chk" ${isChk ? 'checked' : ''} onclick="event.stopPropagation(); toggleSittingAbhyasi('${jsEsc(ab.id)}')">
+      <div class="avatar">${avatarHtml(ab)}</div>
+      <div class="ab-info">
+        <div class="ab-name">${esc(ab.name)} ${ab.nameHi ? '• ' + esc(ab.nameHi) : ''}</div>
+        <div class="ab-sub">
+          <span class="tag-gap">Last Sitting: ${esc(gapTxt)}</span>
+          ${ab.regular15d ? '<span class="tag-15d">15-Day Regular</span>' : ''}
+        </div>
+      </div>
+    </div>`;
+  };
+
+  activeEl.innerHTML = activeList.length
+    ? activeList.slice(0, 200).map(renderCard).join("")
+    : '<div style="padding:14px; text-align:center; color:#4B5563;">Koi abhyasi nahi mila.</div>';
+
+  if (holdList.length && !q) {
+    holdBtn.style.display = "flex";
+    document.getElementById("holdToggleLabel").textContent = `Pichhle 6 Din Mein Sitting Le Chuke (${holdList.length}) — 7ve din upar aayenge`;
+    holdEl.innerHTML = holdList.map(renderCard).join("");
+  } else {
+    holdBtn.style.display = "none";
+    holdEl.style.display = "none";
+  }
+  updateSittingSaveBar();
+}
+
+function toggleHoldSection() {
+  const el = document.getElementById("sittingHoldList");
+  const open = el.style.display === "block";
+  el.style.display = open ? "none" : "block";
+  document.getElementById("holdArrow").textContent = open ? "▼" : "▲";
+}
+
+function toggleSittingAbhyasi(id) {
+  if (sittingSelectedIds.has(id)) sittingSelectedIds.delete(id);
+  else sittingSelectedIds.add(id);
+  renderSittingList();
+}
+
+function updateSittingSaveBar() {
+  const cnt = sittingSelectedIds.size;
+  document.getElementById("sitSelectedCount").textContent = cnt + " Selected";
+  const bar = document.getElementById("sittingSaveBar");
+  document.getElementById("saveSittingsBtn").textContent = `✓ Save Sittings (${cnt} Selected)`;
+  bar.style.display = (currentTab === "sitting" && cnt > 0) ? "flex" : "none";
+}
+
+async function submitSelectedSittings() {
+  const preceptor = document.getElementById("preceptorSelect").value.trim();
+  const center = document.getElementById("sitCenterSelect").value.trim();
+  const dateIso = document.getElementById("sitDateInput").value;
+
+  if (!preceptor) return alert("Kripya upar Preceptor chunein.");
+  if (!center) return alert("Kripya Center chunein.");
+  if (!dateIso) return alert("Kripya Date chunein.");
+  if (!sittingSelectedIds.size) return alert("Kam se kam 1 Abhyasi select karein.");
+
+  const chosen = [];
+  sittingSelectedIds.forEach(id => {
+    const ab = (masterData.abhyasis || []).find(a => a.id === id);
+    if (ab) {
+      chosen.push({ id: ab.hasId ? ab.id : "", name: ab.name });
+      localSittingMap[ab.id] = dateIso; // Immediate 6-day offline rotation
+    }
+  });
+  await saveLocalSittingMap();
+
+  const sitEntry = {
+    entryId: "SIT_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    kind: "sitting",
+    dateIso,
+    preceptor,
+    center,
+    abhyasis: chosen,
+    deviceId: persistentDeviceId,
+    deviceInfo: getSilentDeviceInfo(),
+    savedAt: Date.now()
+  };
+
+  await dbPut("pending", sitEntry);
+  await saveToHistory(sitEntry);
+  sittingSelectedIds.clear();
+  renderSittingList();
+  updateSummaryTiles();
+  await updatePendingBanner();
+
+  document.getElementById("thanksTitle").textContent = `Dhanyawad ${preceptor} ji!`;
+  document.getElementById("thanksStatusBox").className = "status-box status-ok";
+  document.getElementById("thanksStatusBox").textContent = navigator.onLine
+    ? `${chosen.length} Abhyasi Sitting safaltapoorvak darj hui (Sheet par sync ho rahi hai).`
+    : `${chosen.length} Abhyasi Sitting phone mein safe ho gayi hai. Internet aate hi upload ho jayegi.`;
+  document.getElementById("thanksSummary").innerHTML =
+    `<b>Center:</b> ${esc(center)}<br><b>Date:</b> ${formatIndianDate(dateIso)}<br><b>Total Sittings:</b> ${chosen.length}<br><b>Abhyasis:</b> ${esc(chosen.map(x => x.name).join(", "))}`;
+  document.getElementById("thanksActionBtns").style.display = "none";
+  document.getElementById("thanksModal").style.display = "flex";
+
+  if (navigator.onLine) syncAllPending();
+}
+
+// === 16. DUE SITTINGS TAB (ID ONLY, 200/PAGE PAGINATION, GAP BORDERS, NO 'WEEK') ===
+function onDuePrefChange() {
+  const p = document.getElementById("duePrecSelect").value;
+  const obj = (masterData.preceptors || []).find(x => x.name === p);
+  setPreceptorUI(p, obj ? obj.photo : "");
+  saveDefaultPrefs({ preceptor: p });
+}
+function onDueCenterChange() {
+  const c = document.getElementById("dueCenterSelect").value;
+  saveDefaultPrefs({ center: c });
+  document.getElementById("centerSelect").value = c;
+  document.getElementById("sitCenterSelect").value = c;
+  duePage = 1;
+  renderDueList();
+  updateSummaryTiles();
+}
+
+function renderDueList() {
+  const center = document.getElementById("dueCenterSelect").value;
+  const q = (document.getElementById("dueSearchInput").value || "").trim().toLowerCase();
+  const wrap = document.getElementById("dueListContainer");
+  const pager = document.getElementById("duePager");
+  const totalBar = document.getElementById("dueTotalBar");
+
+  // Only ID-number Abhyasis in that center
+  const centerIdList = (masterData.abhyasis || []).filter(a => a.hasId && (!center || a.center === center));
+  totalBar.textContent = `Total ID Abhyasis (${center || "All Centers"}): ${centerIdList.length}`;
+
+  let filtered = centerIdList;
+  if (q) {
+    filtered = centerIdList.filter(a =>
+      (a.name || "").toLowerCase().includes(q) ||
+      (a.nameHi || "").toLowerCase().includes(q) ||
+      String(a.id || "").toLowerCase().includes(q)
+    );
+  }
+
+  // Sort by Due priority tier (1..4) then name
+  filtered = filtered.slice().sort((a, b) => (a.dueTier || 4) - (b.dueTier || 4) || (a.name || "").localeCompare(b.name || ""));
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / DUE_PAGE_SIZE));
+  if (duePage > totalPages) duePage = totalPages;
+  const start = (duePage - 1) * DUE_PAGE_SIZE;
+  const slice = filtered.slice(start, start + DUE_PAGE_SIZE);
+  const today = todayIsoStr();
+
+  document.getElementById("duePageBadge").textContent = `Page ${duePage} / ${totalPages}`;
+
+  if (!slice.length) {
+    wrap.innerHTML = '<div style="padding:16px; text-align:center; color:#4B5563;">Is center mein koi ID-number abhyasi nahi mila.</div>';
+    pager.style.display = "none";
+    return;
+  }
+
+  wrap.innerHTML = slice.map(a => {
+    const last = getEffectiveLastSitting(a);
+    const days = daysSinceIso(last, today);
+    const bCls = getDueBorderClass(days);
+    const gapTxt = formatSittingGap(days);
+    return `<div class="ab-card ${bCls}">
+      <div class="avatar">${avatarHtml(a)}</div>
+      <div class="ab-info">
+        <div class="ab-name">${esc(a.name)} ${a.nameHi ? '• ' + esc(a.nameHi) : ''}</div>
+        <div class="ab-sub">
+          <span class="tag">ID: ${esc(maskId(a.id))}</span>
+          <span class="tag-gap">Sitting Gap: ${esc(gapTxt)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  if (filtered.length > DUE_PAGE_SIZE) {
+    pager.style.display = "flex";
+    document.getElementById("dueRangeText").textContent = `${start + 1} – ${Math.min(start + DUE_PAGE_SIZE, filtered.length)} of ${filtered.length}`;
+    document.getElementById("duePrevBtn").disabled = (duePage <= 1);
+    document.getElementById("dueNextBtn").disabled = (duePage >= totalPages);
+  } else {
+    pager.style.display = "none";
+  }
+}
+
+function changeDuePage(delta) {
+  duePage = Math.max(1, duePage + delta);
+  renderDueList();
+  window.scrollTo({ top: 120, behavior: "smooth" });
+}
+
+// === 17. COORDINATORS, VOLUNTEERS, NEW ABHYASI & TOTAL ===
 function populateCoordinatorLists() {
   const people = [...(masterData.preceptors || []), ...(masterData.abhyasis || [])];
-  document.getElementById("coordNameList").innerHTML = people.map(p => `<option value="${p.name}"></option>`).join("");
-  document.getElementById("coordIdList").innerHTML = people.filter(p => p.id).map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+  document.getElementById("coordNameList").innerHTML = people.map(p => `<option value="${esc(p.name)}"></option>`).join("");
+  document.getElementById("coordIdList").innerHTML = people.filter(p => p.id).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
 }
-
 function autoFillCoordinatorByName() {
   const val = document.getElementById("coordNameInput").value.trim().toLowerCase();
-  const found = [...(masterData.preceptors || []), ...(masterData.abhyasis || [])].find(p => (p.name || "").toLowerCase() === val);
-  if (found) {
-    document.getElementById("coordHfnIdInput").value = found.id || "";
-    if (found.mobile) document.getElementById("coordMobileInput").value = found.mobile;
+  const f = [...(masterData.preceptors || []), ...(masterData.abhyasis || [])].find(p => (p.name || "").toLowerCase() === val);
+  if (f) {
+    document.getElementById("coordHfnIdInput").value = f.id || "";
+    if (f.mobile) document.getElementById("coordMobileInput").value = f.mobile;
   }
 }
-
 function autoFillCoordinatorById() {
   const val = document.getElementById("coordHfnIdInput").value.trim().toLowerCase();
-  const found = [...(masterData.preceptors || []), ...(masterData.abhyasis || [])].find(p => (p.id || "").toLowerCase() === val);
-  if (found) {
-    document.getElementById("coordNameInput").value = found.name || "";
-    if (found.mobile) document.getElementById("coordMobileInput").value = found.mobile;
+  const f = [...(masterData.preceptors || []), ...(masterData.abhyasis || [])].find(p => (p.id || "").toLowerCase() === val);
+  if (f) {
+    document.getElementById("coordNameInput").value = f.name || "";
+    if (f.mobile) document.getElementById("coordMobileInput").value = f.mobile;
   }
 }
-
 function addCoordinator() {
   const name = document.getElementById("coordNameInput").value.trim();
-  if (!name) return alert("कृपया Coordinator का नाम लिखें।");
+  if (!name) return alert("Kripya Coordinator ka naam likhein.");
   if (!selectedCoordinators.some(c => c.name.toLowerCase() === name.toLowerCase())) {
     selectedCoordinators.push({
       name,
@@ -784,47 +1874,34 @@ function addCoordinator() {
   recalcAutoTotal();
   saveDraft();
 }
-
 function removeCoordinator(idx) { selectedCoordinators.splice(idx, 1); renderCoordChips(); manualTotalTouched = false; recalcAutoTotal(); saveDraft(); }
 function renderCoordChips() {
-  document.getElementById("coordChips").innerHTML = selectedCoordinators.map((c, i) => {
-    const extra = [c.hfnId, c.mobile, c.pin].filter(Boolean).join(" | ");
-    return `<span class="chip">Coordinator: ${c.name}${extra ? " (" + extra + ")" : ""} <button type="button" onclick="removeCoordinator(${i})">×</button></span>`;
-  }).join("");
+  document.getElementById("coordChips").innerHTML = selectedCoordinators.map((c, i) =>
+    `<span class="chip">${esc(c.name)} <button type="button" onclick="removeCoordinator(${i})">×</button></span>`
+  ).join("");
 }
 
 function openVolMenu() { document.getElementById("volMenu").style.display = "block"; renderVolOptions(); }
 function renderVolOptions() {
   const q = (document.getElementById("volSearchInput").value || "").trim().toLowerCase();
   const center = document.getElementById("centerSelect").value;
-  const mainPreceptor = (document.getElementById("preceptorSelect").value || "").trim().toLowerCase();
-  const listEl = document.getElementById("volOptionsList");
-  const alreadyVolLower = selectedVolunteers.map(v => v.toLowerCase());
+  const mainP = (document.getElementById("preceptorSelect").value || "").trim().toLowerCase();
+  const already = selectedVolunteers.map(v => v.toLowerCase());
 
-  let precs = (masterData.preceptors || []).filter(p => {
-    const pName = (p.name || "").trim().toLowerCase();
-    if (!pName || (mainPreceptor && pName === mainPreceptor) || alreadyVolLower.some(v => v.startsWith(pName))) return false;
-    return !q || pName.includes(q) || (p.nameHi || "").toLowerCase().includes(q);
-  }).slice(0, 4);
-
-  let abhs = (masterData.abhyasis || []).filter(a => {
-    const aName = (a.name || "").trim().toLowerCase();
-    if (alreadyVolLower.some(v => v.startsWith(aName))) return false;
-    return (!center || a.center === center) && (!q || aName.includes(q) || (a.nameHi || "").toLowerCase().includes(q));
-  }).slice(0, 40);
+  const precs = (masterData.preceptors || []).filter(p => {
+    const n = (p.name || "").toLowerCase();
+    return n && n !== mainP && !already.some(v => v.startsWith(n)) && (!q || n.includes(q));
+  }).slice(0, 6);
+  const abhs = (masterData.abhyasis || []).filter(a => {
+    const n = (a.name || "").toLowerCase();
+    return n && !already.some(v => v.startsWith(n)) && (!center || a.center === center) && (!q || n.includes(q));
+  }).slice(0, 25);
 
   let html = "";
-  if (precs.length) {
-    html += `<div style="padding:6px 10px; font-size:13px; font-weight:800; background:#F4ECD8;">Preceptors</div>`;
-    html += precs.map(p => `<div class="prec-opt" onclick="addVolunteerItem('${(p.name + ' (Preceptor)').replace(/'/g,"\\'")}')"><b>${p.name}</b> <span class="tag">${p.center || '-'}</span></div>`).join("");
-  }
-  if (abhs.length) {
-    html += `<div style="padding:6px 10px; font-size:13px; font-weight:800; background:#E5E7EB;">Abhyasis</div>`;
-    html += abhs.map(a => `<div class="prec-opt" onclick="addVolunteerItem('${(a.name + ' (Volunteer)').replace(/'/g,"\\'")}')"><b>${a.name}</b> <span class="tag">${a.center || '-'}</span></div>`).join("");
-  }
-  listEl.innerHTML = html || `<div style="padding:12px; text-align:center; color:#4B5563;">कोई नाम नहीं मिला</div>`;
+  if (precs.length) html += precs.map(p => `<div class="prec-opt" onclick="addVolunteerItem('${jsEsc(p.name + ' (Preceptor)')}')"><b>${esc(p.name)}</b> <span class="tag">Preceptor</span></div>`).join("");
+  if (abhs.length) html += abhs.map(a => `<div class="prec-opt" onclick="addVolunteerItem('${jsEsc(a.name + ' (Volunteer)')}')"><b>${esc(a.name)}</b> <span class="tag">${esc(a.center || '-')}</span></div>`).join("");
+  document.getElementById("volOptionsList").innerHTML = html || '<div style="padding:10px; text-align:center;">Koi naam nahi mila</div>';
 }
-
 function addVolunteerItem(label) {
   if (label && !selectedVolunteers.includes(label)) {
     selectedVolunteers.push(label);
@@ -837,265 +1914,124 @@ function addVolunteerItem(label) {
   document.getElementById("volMenu").style.display = "none";
 }
 function addManualVolunteer() {
-  const val = document.getElementById("volSearchInput").value.trim();
-  if (!val) return alert("कृपया Volunteer का नाम लिखें।");
-  addVolunteerItem(val);
+  const v = document.getElementById("volSearchInput").value.trim();
+  if (!v) return alert("Volunteer ka naam likhein.");
+  addVolunteerItem(v);
 }
 function removeVolunteer(idx) { selectedVolunteers.splice(idx, 1); renderVolChips(); manualTotalTouched = false; recalcAutoTotal(); saveDraft(); }
 function renderVolChips() {
-  document.getElementById("volChips").innerHTML = selectedVolunteers.map((v, i) => `<span class="chip">${v} <button type="button" onclick="removeVolunteer(${i})">×</button></span>`).join("");
-}
-
-function togglePreceptorMenu() {
-  const menu = document.getElementById("precMenu");
-  const isOpen = menu.style.display === "block";
-  menu.style.display = isOpen ? "none" : "block";
-  if (!isOpen) { renderPreceptors(); setTimeout(() => document.getElementById("precSearchInput").focus(), 50); }
-}
-
-document.addEventListener("click", (e) => {
-  if (!document.getElementById("precWrap").contains(e.target)) document.getElementById("precMenu").style.display = "none";
-  if (!document.getElementById("volWrap").contains(e.target)) document.getElementById("volMenu").style.display = "none";
-});
-
-function renderPreceptors() {
-  const q = (document.getElementById("precSearchInput").value || "").trim().toLowerCase();
-  let list = (masterData.preceptors || []).filter(p => !q || (p.name || "").toLowerCase().includes(q) || (p.nameHi || "").toLowerCase().includes(q) || (p.center || "").toLowerCase().includes(q));
-  let html = `<div class="prec-opt" onclick="selectPreceptor('', '', '')"><span>-- Preceptor चुनें --</span></div>`;
-  html += list.map(p => {
-    const ini = (p.name || "P").charAt(0).toUpperCase();
-    const img = p.photo ? `<img src="${p.photo}" onerror="this.remove()">` : ini;
-    return `<div class="prec-opt" onclick="selectPreceptor('${(p.name||"").replace(/'/g,"\\'")}','${(p.center||"").replace(/'/g,"\\'")}','${(p.photo||"").replace(/'/g,"\\'")}')">
-      <div class="prec-avatar">${img}</div>
-      <div><div style="font-weight:700;">${p.name} ${p.nameHi ? '• ' + p.nameHi : ''}</div><div style="font-size:13px; color:#374151;">Center: ${p.center || '-'}</div></div>
-    </div>`;
-  }).join("");
-  document.getElementById("precOptionsList").innerHTML = html;
-}
-
-function selectPreceptor(name, center, photo, skipCenterAuto) {
-  document.getElementById("preceptorSelect").value = name;
-  const disp = document.getElementById("precSelectedDisplay");
-  if (!name) disp.innerHTML = "-- Preceptor चुनें --";
-  else {
-    const img = photo ? `<img src="${photo}" onerror="this.remove()">` : name.charAt(0).toUpperCase();
-    disp.innerHTML = `<div class="prec-avatar">${img}</div><span>${name}</span>`;
-  }
-  document.getElementById("precMenu").style.display = "none";
-  if (!skipCenterAuto && center) {
-    const cSel = document.getElementById("centerSelect");
-    if (Array.from(cSel.options).some(o => o.value === center)) { cSel.value = center; onCenterChange(); }
-  }
-  manualTotalTouched = false;
-  recalcAutoTotal();
-  saveDraft();
-}
-
-function loadCachedMaster() {
-  try {
-    const raw = localStorage.getItem(LS_MASTER);
-    if (raw) { masterData = JSON.parse(raw); applyMasterData(); }
-  } catch (e) {}
-}
-
-async function fetchMasterFromServer() {
-  if (!API_URL || API_URL.includes("PASTE_YOUR")) return;
-  try {
-    const res = await fetch(API_URL + "?action=getData");
-    const data = await res.json();
-    if (data && data.abhyasis) {
-      masterData = data;
-      localStorage.setItem(LS_MASTER, JSON.stringify(data));
-      applyMasterData();
-    }
-  } catch (e) {}
-}
-
-function applyMasterData() {
-  populateCenters();
-  populatePlacesByCenter();
-  renderPreceptors();
-  renderAbhyasiList();
-  populateCoordinatorLists();
-}
-
-function populateCenters() {
-  const sel = document.getElementById("centerSelect");
-  const cur = sel.value;
-  const centers = masterData.centers || [];
-  sel.innerHTML = '<option value="">-- Center चुनें --</option>' + centers.map(c => `<option value="${c}">${c}</option>`).join("");
-  document.getElementById("newCenterList").innerHTML = centers.map(c => `<option value="${c}"></option>`).join("");
-  if (cur) sel.value = cur;
-}
-
-function onCenterChange() { populatePlacesByCenter(); onPlaceInput(); renderAbhyasiList(); }
-
-function populatePlacesByCenter() {
-  const center = document.getElementById("centerSelect").value;
-  const places = (masterData.placesByCenter && masterData.placesByCenter[center]) ? masterData.placesByCenter[center] : [];
-  document.getElementById("placeDatalist").innerHTML = places.map(p => `<option value="${p}"></option>`).join("");
-}
-
-function renderAbhyasiList() {
-  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-  const center = document.getElementById("centerSelect").value;
-  const wrap = document.getElementById("abhyasiList");
-
-  let list = masterData.abhyasis || [];
-  if (center && !q) list = list.filter(a => a.center === center);
-  if (q) {
-    list = list.filter(a => (a.name || "").toLowerCase().includes(q) || (a.nameHi || "").toLowerCase().includes(q) || String(a.id || "").toLowerCase().includes(q));
-  }
-  if (!list.length) {
-    wrap.innerHTML = '<div style="padding:14px; text-align:center; color:#4B5563;">कोई अभ्यासी नहीं मिला</div>';
-    return;
-  }
-  wrap.innerHTML = list.slice(0, 150).map(a => {
-    const isChecked = selectedIds.has(a.id);
-    const av = a.photo ? `<img src="${a.photo}" onerror="this.remove()">` : (a.name || "A").charAt(0).toUpperCase();
-    const safeId = a.id.replace(/'/g, "\\'");
-    return `<div class="ab-item ${isChecked ? 'checked' : ''}" onclick="toggleAbhyasi('${safeId}')">
-      <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleAbhyasi('${safeId}')">
-      <div class="avatar">${av}</div>
-      <div class="ab-info">
-        <div class="ab-name">${a.name} ${a.nameHi ? '• ' + a.nameHi : ''}</div>
-        <div class="ab-sub"><span>ID: ${maskId(a.id)}</span><span class="tag">${a.center || '-'}</span></div>
-      </div>
-    </div>`;
-  }).join("");
-  renderAbhyasiPreview();
-  updateCounts();
-}
-
-function renderAbhyasiPreview() {
-  const prev = document.getElementById("abhyasiPreview");
-  if (!prev) return;
-  const center = document.getElementById("centerSelect").value;
-  let list = masterData.abhyasis || [];
-  if (center) list = list.filter(a => a.center === center);
-  if (!list.length) { prev.style.display = "none"; return; }
-  prev.style.display = "block";
-  prev.innerHTML = list.slice(0, 3).map(a => {
-    const isChecked = selectedIds.has(a.id);
-    const av = a.photo ? `<img src="${a.photo}" onerror="this.remove()">` : (a.name || "A").charAt(0).toUpperCase();
-    const safeId = a.id.replace(/'/g, "\\'");
-    return `<div class="ab-item ${isChecked ? 'checked' : ''}" onclick="toggleAbhyasiAndOpen('${safeId}')">
-      <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleAbhyasiAndOpen('${safeId}')">
-      <div class="avatar">${av}</div>
-      <div class="ab-info">
-        <div class="ab-name">${a.name} ${a.nameHi ? '• ' + a.nameHi : ''}</div>
-        <div class="ab-sub"><span>ID: ${maskId(a.id)}</span><span class="tag">${a.center || '-'}</span></div>
-      </div>
-    </div>`;
-  }).join("");
-}
-
-function toggleAbhyasiAndOpen(id) {
-  toggleAbhyasi(id);
-  openAbhyasiModal();
-}
-
-function toggleAbhyasi(id) {
-  if (selectedIds.has(id)) selectedIds.delete(id);
-  else selectedIds.add(id);
-  renderAbhyasiList();
-  manualTotalTouched = false;
-  recalcAutoTotal();
-  saveDraft();
-}
-
-function updateCounts() {
-  document.getElementById("selectedCount").textContent = selectedIds.size;
-  const msc = document.getElementById("modalSelectedCount");
-  const dsc = document.getElementById("doneSelectedCount");
-  if (msc) msc.textContent = selectedIds.size;
-  if (dsc) dsc.textContent = selectedIds.size;
-  document.getElementById("newCount").textContent = newAbhyasis.length;
+  document.getElementById("volChips").innerHTML = selectedVolunteers.map((v, i) =>
+    `<span class="chip">${esc(v)} <button type="button" onclick="removeVolunteer(${i})">×</button></span>`
+  ).join("");
 }
 
 function onNewAbhyasiNameInput() {
   const val = document.getElementById("newNameInput").value.trim();
-  const cWrap = document.getElementById("newCenterWrap");
+  const wrap = document.getElementById("newCenterWrap");
   const cIn = document.getElementById("newAbhyasiCenterInput");
   if (val.length > 0) {
-    cWrap.style.display = "block";
+    wrap.style.display = "block";
     if (!cIn.value.trim()) cIn.value = document.getElementById("centerSelect").value || "";
-  } else cWrap.style.display = "none";
+  } else wrap.style.display = "none";
 }
-
 function addNewAbhyasi() {
   const inp = document.getElementById("newNameInput");
-  const idIn = document.getElementById("newAbhyasiIdInput");
   const cIn = document.getElementById("newAbhyasiCenterInput");
   const err = document.getElementById("newError");
   const name = inp.value.trim();
-  const idVal = idIn ? idIn.value.trim() : "";
   const cVal = cIn.value.trim();
   err.textContent = "";
 
-  if (newAbhyasis.length >= 200) return err.textContent = "अधिकतम 200 नए नाम ही जोड़े जा सकते हैं।";
-  if (name.length < 3) return err.textContent = "नाम कम से कम 3 अक्षरों का होना चाहिए।";
-  if (/[0-9\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(name)) return err.textContent = "नाम में नंबर या इमोजी मान्य नहीं हैं।";
+  if (newAbhyasis.length >= 200) return err.textContent = "Adhikam 200 naye naam jode ja sakte hain.";
+  if (name.length < 3) return err.textContent = "Naam kam se kam 3 aksharon ka hona chahiye.";
+  if (/[0-9\uD800-\uDBFF\uDC00-\uDFFF]/.test(name)) return err.textContent = "Naam mein number ya emoji manya nahi hain.";
 
-  let formatted = name;
-  if (idVal) formatted = `${idVal} - ${formatted}`;
-  if (cVal) formatted = `${formatted} (${cVal})`;
-  newAbhyasis.push(formatted);
-  inp.value = ""; if (idIn) idIn.value = ""; cIn.value = "";
+  newAbhyasis.push(cVal ? `${name} (${cVal})` : name);
+  inp.value = ""; cIn.value = "";
   document.getElementById("newCenterWrap").style.display = "none";
   renderNewChips();
   manualTotalTouched = false;
   recalcAutoTotal();
   saveDraft();
 }
-
 function removeNewAbhyasi(idx) { newAbhyasis.splice(idx, 1); renderNewChips(); manualTotalTouched = false; recalcAutoTotal(); saveDraft(); }
 function renderNewChips() {
-  document.getElementById("newChips").innerHTML = newAbhyasis.map((n, i) => `<span class="chip">${n} <button type="button" onclick="removeNewAbhyasi(${i})">×</button></span>`).join("");
+  document.getElementById("newChips").innerHTML = newAbhyasis.map((n, i) =>
+    `<span class="chip">${esc(n)} <button type="button" onclick="removeNewAbhyasi(${i})">×</button></span>`
+  ).join("");
   updateCounts();
 }
 
+function cleanDigitInput(el, maxVal) {
+  el.value = el.value.replace(/\D/g, "");
+  if (el.value !== "" && Number(el.value) > maxVal) el.value = String(maxVal);
+}
+function onManualTotalInput() { manualTotalTouched = (document.getElementById("totalAbhyasi").value.trim() !== ""); }
+function updateMultiDayTotal() { manualTotalTouched = false; recalcAutoTotal(); }
+
+function recalcAutoTotal() {
+  const sType = document.getElementById("sessionType").value;
+  const isTwo = (sType === "Two Days Meditation");
+  const isThree = (sType === "Three Days Meditation");
+  const precCnt = document.getElementById("preceptorSelect").value.trim() ? 1 : 0;
+  const peopleTotal = precCnt + selectedCoordinators.length + selectedVolunteers.length + selectedIds.size + newAbhyasis.length;
+  const noteEl = document.getElementById("totalBreakdown");
+
+  if (isTwo || isThree) {
+    const d1 = Number(document.getElementById("partDay1").value || 0);
+    const d2 = Number(document.getElementById("partDay2").value || 0);
+    const d3 = isThree ? Number(document.getElementById("partDay3").value || 0) : 0;
+    const sum = d1 + d2 + d3;
+    if (!manualTotalTouched || sum > 0) document.getElementById("totalAbhyasi").value = sum > 0 ? sum : peopleTotal;
+    noteEl.textContent = isThree ? `I Day (${d1}) + II Day (${d2}) + III Day (${d3})` : `I Day (${d1}) + II Day (${d2})`;
+  } else {
+    if (!manualTotalTouched) document.getElementById("totalAbhyasi").value = peopleTotal;
+    noteEl.textContent = `Preceptor: ${precCnt} | Abhyasi: ${selectedIds.size + newAbhyasis.length} | Coord/Vol: ${selectedCoordinators.length + selectedVolunteers.length}`;
+  }
+}
+
+// === 18. PHOTOS (MAX 5, AUTO-COMPRESS) & PDF (MAX 5 MB) + BUTTON-LESS SWIPE VIEWER ===
 async function handlePhotos(files) {
-  const status = document.getElementById("photoStatus");
+  const st = document.getElementById("photoStatus");
   for (const f of Array.from(files || [])) {
-    if (compressedPhotos.length >= 4) { status.textContent = "अधिकतम 4 फ़ाइलें ही चुनी जा सकती हैं।"; break; }
-    if (f.size > 10 * 1024 * 1024) { alert(f.name + " 10 MB से बड़ी है।"); continue; }
+    if (compressedPhotos.length >= 5) { st.textContent = "Adhikam 5 files hi chuni ja sakti hain."; break; }
     if (f.type === "application/pdf") {
-      status.textContent = "PDF लोड हो रही है...";
+      if (f.size > 5 * 1024 * 1024) { alert(f.name + " PDF 5 MB se badi hai."); continue; }
+      st.textContent = "PDF load ho rahi hai...";
       compressedPhotos.push(await readPdfAsBase64(f));
     } else if (f.type.startsWith("image/")) {
-      status.textContent = "फ़ोटो कम्प्रैस हो रही है...";
+      if (f.size > 60 * 1024 * 1024) { alert(f.name + " 60 MB se badi hai."); continue; }
+      st.textContent = "Photo compress ho rahi hai...";
       compressedPhotos.push(await compressImage2G(f));
     }
   }
   document.getElementById("photoInput").value = "";
-  status.textContent = compressedPhotos.length ? (compressedPhotos.length + " फ़ाइल तैयार हैं") : "";
+  st.textContent = compressedPhotos.length ? (compressedPhotos.length + " / 5 file taiyar hain (Tap karke dekhein)") : "";
   renderPhotos();
 }
 
 function readPdfAsBase64(file) {
-  return new Promise((resolve) => {
+  return new Promise(res => {
     const r = new FileReader();
-    r.onload = (e) => resolve({ name: file.name || ("doc_" + Date.now() + ".pdf"), dataUrl: e.target.result, base64: e.target.result.split(",")[1], mime: "application/pdf", isPdf: true });
+    r.onload = (e) => res({ name: file.name || ("doc_" + Date.now() + ".pdf"), dataUrl: e.target.result, base64: e.target.result.split(",")[1], mime: "application/pdf", isPdf: true });
     r.readAsDataURL(file);
   });
 }
-
 function compressImage2G(file) {
-  return new Promise((resolve) => {
+  return new Promise(res => {
     const r = new FileReader();
     r.onload = (e) => {
       const img = new Image();
       img.onload = () => {
         const c = document.createElement("canvas");
-        const MAX = 1280;
+        const MAX = 1150;
         let w = img.width, h = img.height;
-        if (w > h && w > MAX) { h *= MAX / w; w = MAX; }
-        else if (h > MAX) { w *= MAX / h; h = MAX; }
+        if (w > h && w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+        else if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
         c.width = w; c.height = h;
         c.getContext("2d").drawImage(img, 0, 0, w, h);
-        const dataUrl = c.toDataURL("image/jpeg", 0.72);
-        resolve({ name: "photo_" + Date.now() + ".jpg", dataUrl, base64: dataUrl.split(",")[1], mime: "image/jpeg", isPdf: false });
+        const dataUrl = c.toDataURL("image/jpeg", 0.68);
+        res({ name: "photo_" + Date.now() + ".jpg", dataUrl, base64: dataUrl.split(",")[1], mime: "image/jpeg", isPdf: false });
       };
       img.src = e.target.result;
     };
@@ -1105,14 +2041,43 @@ function compressImage2G(file) {
 
 function renderPhotos() {
   document.getElementById("photoGrid").innerHTML = compressedPhotos.map((p, i) => `
-    <div class="p-thumb">
-      ${p.isPdf ? `<div style="text-align:center; font-size:12px; font-weight:800; color:#B71C1C;">PDF</div>` : `<img src="${p.dataUrl}">`}
-      <button type="button" onclick="compressedPhotos.splice(${i},1); renderPhotos();">×</button>
+    <div class="p-thumb" onclick="${p.isPdf ? '' : `openSwipeViewer(${i})`}">
+      ${p.isPdf ? '<div style="font-size:0.75rem; font-weight:800; color:#B91C1C;">PDF</div>' : `<img src="${p.dataUrl}">`}
+      <button type="button" class="rm-p" onclick="event.stopPropagation(); compressedPhotos.splice(${i},1); renderPhotos();">×</button>
     </div>`).join("");
 }
 
-function saveDraft() {
-  localStorage.setItem(LS_DRAFT, JSON.stringify({
+function openSwipeViewer(index) {
+  const imgs = compressedPhotos.filter(p => !p.isPdf);
+  if (!imgs.length) return;
+  const target = compressedPhotos[index];
+  swipeIdx = Math.max(0, imgs.indexOf(target));
+  updateSwipeImage();
+  document.getElementById("swipeViewer").style.display = "flex";
+}
+function updateSwipeImage() {
+  const imgs = compressedPhotos.filter(p => !p.isPdf);
+  if (!imgs.length) return closeSwipeViewer();
+  swipeIdx = (swipeIdx + imgs.length) % imgs.length;
+  document.getElementById("swipeImg").src = imgs[swipeIdx].dataUrl;
+  document.getElementById("swipeCounter").textContent = `${swipeIdx + 1} / ${imgs.length} • Left/Right swipe karein • Band karne ke liye tap karein`;
+}
+function closeSwipeViewer() { document.getElementById("swipeViewer").style.display = "none"; }
+
+const sv = document.getElementById("swipeViewer");
+sv.addEventListener("touchstart", (e) => { swipeStartX = e.changedTouches[0].clientX; }, { passive: true });
+sv.addEventListener("touchend", (e) => {
+  const diff = e.changedTouches[0].clientX - swipeStartX;
+  if (Math.abs(diff) > 45) {
+    e.stopPropagation();
+    swipeIdx += (diff < 0 ? 1 : -1);
+    updateSwipeImage();
+  }
+}, { passive: true });
+
+// === 19. RESTART-SAFE DRAFT (LOCALSTORAGE + INDEXEDDB) ===
+async function saveDraft() {
+  const draft = {
     dateIso: document.getElementById("dateInput").value,
     sessionTime: document.getElementById("sessionTime").value,
     sessionType: document.getElementById("sessionType").value,
@@ -1128,56 +2093,77 @@ function saveDraft() {
     day3: document.getElementById("partDay3").value,
     selectedIds: Array.from(selectedIds),
     newAbhyasis
-  }));
+  };
+  try { localStorage.setItem(LS_DRAFT, JSON.stringify(draft)); } catch (e) {}
+  try { await dbPut("kv", { k: LS_DRAFT, v: draft }); } catch (e) {}
 }
 
-function loadDraft() {
-  try {
-    const raw = localStorage.getItem(LS_DRAFT);
-    if (!raw) return;
-    const d = JSON.parse(raw);
-    if (d.dateIso) document.getElementById("dateInput").value = d.dateIso;
-    if (d.sessionType) document.getElementById("sessionType").value = d.sessionType;
-    if (d.sessionTime) document.getElementById("sessionTime").value = d.sessionTime;
-    if (d.center) document.getElementById("centerSelect").value = d.center;
-    populatePlacesByCenter();
-    if (d.place) document.getElementById("placeInput").value = d.place;
-    if (d.placePin) document.getElementById("placePinInput").value = d.placePin;
-    onPlaceInput();
-    if (d.preceptor) {
-      const f = (masterData.preceptors || []).find(p => p.name === d.preceptor);
-      selectPreceptor(d.preceptor, f ? f.center : "", f ? f.photo : "", true);
-    }
-    selectedCoordinators = d.coordinators || [];
-    selectedVolunteers = d.volunteers || [];
-    if (d.day1) document.getElementById("partDay1").value = d.day1;
-    if (d.day2) document.getElementById("partDay2").value = d.day2;
-    if (d.day3) document.getElementById("partDay3").value = d.day3;
-    if (d.totalAbhyasi) document.getElementById("totalAbhyasi").value = d.totalAbhyasi;
-    selectedIds = new Set(d.selectedIds || []);
-    newAbhyasis = d.newAbhyasis || [];
-    renderCoordChips(); renderVolChips(); renderNewChips(); renderAbhyasiList();
-  } catch (e) {}
+async function loadDraft() {
+  let d = null;
+  try { const raw = localStorage.getItem(LS_DRAFT); if (raw) d = JSON.parse(raw); } catch (e) {}
+  if (!d) { try { const rec = await dbGet("kv", LS_DRAFT); if (rec && rec.v) d = rec.v; } catch (e) {} }
+  if (!d) return;
+  if (d.dateIso) document.getElementById("dateInput").value = d.dateIso;
+  if (d.center) {
+    document.getElementById("centerSelect").value = d.center;
+    populateSessionTypesForCenter(d.center);
+    populatePlacesByCenter(false);
+  }
+  if (d.sessionType) document.getElementById("sessionType").value = d.sessionType;
+  if (d.sessionTime) document.getElementById("sessionTime").value = d.sessionTime;
+  if (d.place) document.getElementById("placeInput").value = d.place;
+  if (d.placePin) document.getElementById("placePinInput").value = d.placePin;
+  if (d.preceptor) {
+    const f = (masterData.preceptors || []).find(p => p.name === d.preceptor);
+    setPreceptorUI(d.preceptor, f ? f.photo : "");
+  }
+  selectedCoordinators = d.coordinators || [];
+  selectedVolunteers = d.volunteers || [];
+  if (d.day1) document.getElementById("partDay1").value = d.day1;
+  if (d.day2) document.getElementById("partDay2").value = d.day2;
+  if (d.day3) document.getElementById("partDay3").value = d.day3;
+  if (d.totalAbhyasi) document.getElementById("totalAbhyasi").value = d.totalAbhyasi;
+  selectedIds = new Set(d.selectedIds || []);
+  newAbhyasis = d.newAbhyasis || [];
+  renderCoordChips(); renderVolChips(); renderNewChips(); updateCounts();
 }
 
-function clearFormAfterSubmit() {
-  selectedIds.clear(); newAbhyasis = []; selectedCoordinators = []; selectedVolunteers = []; compressedPhotos = []; manualTotalTouched = false;
-  ["totalAbhyasi", "partDay1", "partDay2", "partDay3", "searchInput", "coordNameInput", "coordHfnIdInput", "coordMobileInput", "coordPinInput", "volSearchInput", "placePinInput", "newNameInput", "newAbhyasiIdInput", "newAbhyasiCenterInput"].forEach(id => {
-    const el = document.getElementById(id); if (el) el.value = "";
+// AFTER SUBMIT: ONLY PRECEPTOR REMAINS FILLED, REST CLEARED
+async function clearAttendanceFormKeepPreceptor() {
+  selectedIds.clear(); newAbhyasis = []; selectedCoordinators = []; selectedVolunteers = [];
+  compressedPhotos = []; manualTotalTouched = false;
+  [
+    "centerSelect", "placeInput", "placePinInput", "totalAbhyasi",
+    "partDay1", "partDay2", "partDay3", "searchInput",
+    "coordNameInput", "coordHfnIdInput", "coordMobileInput", "coordPinInput",
+    "volSearchInput", "newNameInput", "newAbhyasiCenterInput"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
   });
+  document.getElementById("dateInput").value = todayIsoStr();
   document.getElementById("newCenterWrap").style.display = "none";
+  document.getElementById("photoStatus").textContent = "";
+  onDateChange();
   onPlaceInput();
-  localStorage.removeItem(LS_DRAFT);
-  renderCoordChips(); renderVolChips(); renderNewChips(); renderPhotos(); renderAbhyasiList(); recalcAutoTotal();
+  try { localStorage.removeItem(LS_DRAFT); } catch (e) {}
+  try { await dbDelete("kv", LS_DRAFT); } catch (e) {}
+  renderCoordChips(); renderVolChips(); renderNewChips(); renderPhotos(); updateCounts(); recalcAutoTotal();
 }
 
-async function submitForm() {
-  enforceDateLimit();
+// === 20. SUBMIT ATTENDANCE (NO DUPLICATE WARNING POPUP) ===
+async function submitAttendanceForm() {
   const center = document.getElementById("centerSelect").value;
   const dateIso = document.getElementById("dateInput").value;
   const sessionType = document.getElementById("sessionType").value;
-  if (!center) return alert("कृपया Center चुनें।");
-  if (!dateIso) return alert("कृपया तारीख़ चुनें।");
+  const place = document.getElementById("placeInput").value.trim();
+
+  if (!dateIso) return alert("Kripya Date chunein.");
+  if (!center) return alert("Kripya Center chunein.");
+  if (!place) {
+    document.getElementById("placeInput").focus();
+    return alert("Meditation Place bharna anivarya hai.");
+  }
 
   const finalCoords = [...selectedCoordinators];
   const pendingCoord = document.getElementById("coordNameInput").value.trim();
@@ -1193,18 +2179,20 @@ async function submitForm() {
   const presentReal = [];
   selectedIds.forEach(id => {
     const a = (masterData.abhyasis || []).find(x => x.id === id);
-    if (a) presentReal.push(a.id + " - " + a.name);
+    if (a) presentReal.push((a.hasId ? a.id + " - " : "") + a.name);
   });
 
+  const preceptor = document.getElementById("preceptorSelect").value;
   const entry = {
-    entryId: "ENT_" + Date.now() + "_" + Math.floor(Math.random()*1000),
+    entryId: "ENT_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    kind: "attendance",
     dateIso,
     sessionTime: document.getElementById("sessionTime").value,
     sessionType,
     center,
-    meditationPlace: document.getElementById("placeInput").value.trim(),
+    meditationPlace: place,
     placePinCode: document.getElementById("placePinInput").value.trim(),
-    preceptor: document.getElementById("preceptorSelect").value,
+    preceptor,
     coordinatorName: finalCoords.map(c => c.name).join(", "),
     coordinatorHfnId: finalCoords.map(c => c.hfnId).filter(Boolean).join(", "),
     coordinatorMobile: finalCoords.map(c => c.mobile).filter(Boolean).join(", "),
@@ -1217,66 +2205,66 @@ async function submitForm() {
     presentList: presentReal,
     newAbhyasis: [...newAbhyasis],
     photos: [...compressedPhotos],
+    deviceId: persistentDeviceId,
+    deviceInfo: getSilentDeviceInfo(),
     savedAt: Date.now()
   };
 
   await dbPut("pending", entry);
-  await saveToRecentHistory(entry);
+  await saveToHistory(entry);
   await updatePendingBanner();
 
   currentFinishedEntry = entry;
-  clearFormAfterSubmit();
-  showThanksModal(entry, false, navigator.onLine);
+  await clearAttendanceFormKeepPreceptor();
 
-  if (navigator.onLine) syncPendingQueue();
+  document.getElementById("thanksTitle").textContent = preceptor ? `Dhanyawad ${preceptor} ji!` : "Dhanyawad!";
+  const box = document.getElementById("thanksStatusBox");
+  box.className = navigator.onLine ? "status-box status-ok" : "status-box status-warn";
+  box.textContent = navigator.onLine
+    ? "Aaj ki seva safaltapoorvak darj hui! Background mein Google Sheet par upload chal raha hai."
+    : "Entry phone mein surakshit save ho gayi hai (Offline). Internet aate hi apne-aap upload ho jayegi.";
+  document.getElementById("thanksSummary").innerHTML =
+    `<b>Center:</b> ${esc(entry.center)}<br><b>Date:</b> ${formatIndianDate(entry.dateIso)}<br><b>Session:</b> ${esc(entry.sessionType)}<br><b>Place:</b> ${esc(entry.meditationPlace)}<br><b>Total Participants:</b> ${entry.totalAbhyasi}`;
+  document.getElementById("thanksActionBtns").style.display = "grid";
+  document.getElementById("thanksModal").style.display = "flex";
+
+  if (navigator.onLine) syncAllPending();
 }
 
-async function postToApi(bodyObj) {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(bodyObj)
-  });
-  return await res.json();
+// === 21. BACKGROUND SYNC QUEUE (AUTO-FAILOVER PRIMARY -> BACKUP) ===
+async function sendItemToServer(item) {
+  if (!getConfiguredUrls().length) return false;
+  if (item.kind === "sitting") {
+    const res = await apiPost({ action: "submitSitting", payload: item });
+    return !!(res && (res.status === "SUCCESS" || res.status === "INVALID" || res.status === "BLOCKED"));
+  }
+  const photoLinks = [];
+  for (let i = 0; i < (item.photos || []).length; i++) {
+    const p = item.photos[i];
+    const up = await apiPost({
+      action: "uploadPhoto",
+      base64: p.base64,
+      fileName: p.name,
+      mimeType: p.mime,
+      meta: {
+        dateIndian: formatIndianDate(item.dateIso),
+        center: item.center,
+        preceptor: item.preceptor || "No-Preceptor",
+        meditationPlace: item.meditationPlace,
+        sessionType: item.sessionType,
+        deviceId: item.deviceId,
+        index: i + 1
+      }
+    });
+    if (up && up.status === "OK") photoLinks.push(up.url);
+  }
+  const payload = { ...item, photoLinks };
+  delete payload.photos;
+  const res = await apiPost({ action: "submitAttendance", payload });
+  return !!(res && (res.status === "SUCCESS" || res.status === "INVALID" || res.status === "BLOCKED"));
 }
 
-async function sendEntryToServer(entry) {
-  if (!API_URL || API_URL.includes("PASTE_YOUR")) return false;
-  try {
-    const photoLinks = [];
-    const photosArr = entry.photos || [];
-    for (let i = 0; i < photosArr.length; i++) {
-      const p = photosArr[i];
-      const up = await postToApi({
-        action: "uploadPhoto",
-        base64: p.base64,
-        fileName: p.name,
-        mimeType: p.mime,
-        meta: {
-          dateIndian: formatIndianDate(entry.dateIso),
-          center: entry.center || "",
-          preceptor: entry.preceptor || "No-Preceptor",
-          meditationPlace: entry.meditationPlace || "No-Place",
-          sessionType: entry.sessionType || "",
-          index: i + 1
-        }
-      });
-      if (up && up.status === "OK") photoLinks.push(up.url);
-    }
-
-    const payload = { ...entry, photoLinks };
-    delete payload.photos;
-
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      const res = await postToApi({ action: "submitAttendance", payload });
-      if (res && (res.status === "SUCCESS" || res.status === "DUPLICATE" || res.status === "INVALID")) return true;
-      await new Promise(r => setTimeout(r, 1500 * attempt));
-    }
-    return false;
-  } catch (e) { return false; }
-}
-
-async function syncPendingQueue() {
+async function syncAllPending() {
   if (isSyncing || !navigator.onLine) return;
   const pending = await dbGetAll("pending");
   if (!pending.length) return;
@@ -1284,24 +2272,20 @@ async function syncPendingQueue() {
   let allDone = true;
 
   for (const item of pending) {
-    if (await sendEntryToServer(item)) {
-      await dbDelete("pending", item.entryId);
-      if (currentFinishedEntry && currentFinishedEntry.entryId === item.entryId) {
-        const box = document.getElementById("thanksStatusBox");
-        if (box) {
-          box.className = "status-box status-ok";
-          box.textContent = "आपकी एंट्री सफलतापूर्वक Google Sheet में सेव हो गई है।";
-        }
+    try {
+      if (await sendItemToServer(item)) {
+        await dbDelete("pending", item.entryId);
+      } else {
+        allDone = false;
       }
-    } else allDone = false;
+    } catch (e) { allDone = false; }
   }
   isSyncing = false;
   await updatePendingBanner();
-
-  if (allDone && pending.length > 0) {
+  if (allDone) {
     const sb = document.getElementById("syncedBanner");
     sb.style.display = "flex";
-    setTimeout(() => sb.style.display = "none", 4000);
+    setTimeout(() => sb.style.display = "none", 3500);
   }
 }
 
@@ -1309,291 +2293,140 @@ async function updatePendingBanner() {
   const pending = await dbGetAll("pending");
   const pb = document.getElementById("pendingBanner");
   if (pending.length > 0) {
-    document.getElementById("pendingText").textContent = pending.length + " एंट्री बैकग्राउंड में अपलोड हो रही है...";
+    document.getElementById("pendingText").textContent = `${pending.length} entry upload hone ke liye pending hai`;
     pb.style.display = "flex";
   } else pb.style.display = "none";
 }
 
-async function saveToRecentHistory(entry) {
+// === 22. 2-MONTH OFFLINE HISTORY, SHARE & DOWNLOAD ===
+async function saveToHistory(entry) {
   await dbPut("history", entry);
   const all = await dbGetAll("history");
-  all.sort((a, b) => b.savedAt - a.savedAt);
-  for (let i = 5; i < all.length; i++) await dbDelete("history", all[i].entryId);
+  const cutoff = Date.now() - (62 * 86400000); // Keep 2 months offline
+  for (const h of all) {
+    if ((h.savedAt || 0) < cutoff) await dbDelete("history", h.entryId);
+  }
 }
 
 async function openHistory() {
   const list = await dbGetAll("history");
-  list.sort((a, b) => b.savedAt - a.savedAt);
+  list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  window._histCache = list;
   const box = document.getElementById("historyList");
-  if (!list.length) box.innerHTML = '<div style="color:#4B5563; text-align:center; padding:12px;">अभी कोई पिछली एंट्री नहीं है।</div>';
-  else {
-    window._histCache = list;
-    box.innerHTML = list.map((e, idx) => `
-      <div class="hist-item">
-        <div><strong>${e.center}</strong> • ${formatIndianDate(e.dateIso)} (${e.sessionType})</div>
-        <div style="font-size:14px; color:#374151;">Total Participants: ${e.totalAbhyasi} | Files: ${(e.photos||[]).length}</div>
-        <div class="action-btns" style="margin-top:10px;">
-          <button class="btn-wa" onclick="shareEntry(window._histCache[${idx}])">WhatsApp Share</button>
-          <button class="btn-zip" onclick="downloadZipPack(window._histCache[${idx}])">Download</button>
+  if (!list.length) {
+    box.innerHTML = '<div style="text-align:center; color:#4B5563; padding:16px;">Abhi koi offline history nahi hai.</div>';
+  } else {
+    box.innerHTML = list.slice(0, 50).map((e, idx) => {
+      if (e.kind === "sitting") {
+        return `<div class="hist-item">
+          <div><b>Abhyasi Sitting</b> • ${esc(e.center)} • ${formatIndianDate(e.dateIso)}</div>
+          <div style="font-size:0.82rem; color:#374151; margin-top:3px;">Preceptor: ${esc(e.preceptor)} | Count: ${(e.abhyasis||[]).length}</div>
+        </div>`;
+      }
+      return `<div class="hist-item">
+        <div><b>${esc(e.center)}</b> • ${formatIndianDate(e.dateIso)} (${esc(e.sessionType)})</div>
+        <div style="font-size:0.82rem; color:#374151; margin-top:3px;">Place: ${esc(e.meditationPlace || '-')} | Total: ${e.totalAbhyasi}</div>
+        <div class="action-btns" style="margin-top:8px;">
+          <button type="button" class="btn-wa" onclick="shareEntry(window._histCache[${idx}])">WhatsApp</button>
+          <button type="button" class="btn-dl" onclick="downloadExcelCsv(window._histCache[${idx}])">Download</button>
         </div>
-      </div>`).join("");
+      </div>`;
+    }).join("");
   }
   document.getElementById("historyModal").style.display = "flex";
 }
 
-function openAbhyasiModal() {
-  const m = document.getElementById("abhyasiModal");
-  if (m) m.style.display = "flex";
-  document.body.style.overflow = "hidden";
-  renderAbhyasiList();
-}
-function closeAbhyasiModal() {
-  const m = document.getElementById("abhyasiModal");
-  if (m) m.style.display = "none";
-  document.body.style.overflow = "";
-}
-
-function showThanksModal(entry, syncedNow, isOnline) {
-  const box = document.getElementById("thanksStatusBox");
-  if (syncedNow) {
-    box.className = "status-box status-ok";
-    box.textContent = "आपकी एंट्री सफलतापूर्वक Google Sheet में सेव हो गई है।";
-  } else if (isOnline) {
-    box.className = "status-box status-ok";
-    box.textContent = "एंट्री तुरंत सेव हो गई है! आप अभी Share कर सकते हैं (Google Sheet पर अपलोड बैकग्राउंड में चल रहा है)।";
-  } else {
-    box.className = "status-box status-warn";
-    box.textContent = "एंट्री फ़ोन में सुरक्षित सेव हो गई है (ऑफ़लाइन)। इंटरनेट आते ही अपने-आप अपलोड हो जाएगी।";
-  }
-  document.getElementById("thanksSummary").innerHTML =
-    `<div class="thanks-pills">
-       <div class="thanks-pill"><div class="thanks-pill-lbl">तारीख़</div><div class="thanks-pill-val">${formatIndianDate(entry.dateIso)}</div></div>
-       <div class="thanks-pill"><div class="thanks-pill-lbl">Center</div><div class="thanks-pill-val">${entry.center || '-'}</div></div>
-       <div class="thanks-pill"><div class="thanks-pill-lbl">Session</div><div class="thanks-pill-val">${entry.sessionType || '-'}</div></div>
-       <div class="thanks-pill"><div class="thanks-pill-lbl">Present Total</div><div class="thanks-pill-val">${entry.totalAbhyasi || 0}</div></div>
-     </div>`;
-  document.getElementById("thanksModal").style.display = "flex";
-}
-
-function closeModal(id) { document.getElementById(id).style.display = "none"; }
-function formatIndianDate(iso) { if (!iso) return ""; const p = iso.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
-
 async function shareEntry(entry) {
   if (!entry) return;
-  const placeFull = entry.meditationPlace
-    ? (entry.placePinCode ? `${entry.meditationPlace} (Pin: ${entry.placePinCode})` : entry.meditationPlace)
-    : '';
+  const isTwo = (entry.sessionType === "Two Days Meditation");
+  const isThree = (entry.sessionType === "Three Days Meditation");
+  const partText = isThree
+    ? `I Day: ${entry.day1 || 0} | II Day: ${entry.day2 || 0} | III Day: ${entry.day3 || 0}\nTotal Participants: ${entry.totalAbhyasi || 0}`
+    : isTwo
+      ? `I Day: ${entry.day1 || 0} | II Day: ${entry.day2 || 0}\nTotal Participants: ${entry.totalAbhyasi || 0}`
+      : `Total Participants: ${entry.totalAbhyasi || 0}`;
 
-  const lines = [
-    `*Meditation Attendance*`,
-    `📅 Date: ${formatIndianDate(entry.dateIso)}`,
-    `🧘 Session: ${entry.sessionType || '-'}`,
-    `🏛️ Center: ${entry.center || '-'}`,
-    `👤 Session Trainer: ${entry.preceptor || '-'}`
-  ];
-  if (entry.coordinatorName) lines.push(`📋 Coordinator: ${entry.coordinatorName}`);
-  if (entry.volunteerPreceptors && entry.volunteerPreceptors.length) {
-    lines.push(`🤝 Volunteer: ${entry.volunteerPreceptors.join(', ')}`);
-  }
-  if (placeFull) lines.push(`📍 Meditation Place: ${placeFull}`);
-  lines.push(`👥 Present Total: ${entry.totalAbhyasi || 0}`);
+  const text =
+    `Meditation Attendance\n` +
+    `Date: ${formatIndianDate(entry.dateIso)}\n` +
+    `Session: ${entry.sessionType || '-'}\n` +
+    `Center: ${entry.center || '-'}\n` +
+    `Meditation Place: ${entry.meditationPlace || '-'}\n` +
+    `Preceptor: ${entry.preceptor || '-'}\n` +
+    (entry.coordinatorName ? `Coordinator: ${entry.coordinatorName}\n` : "") +
+    ((entry.volunteerPreceptors && entry.volunteerPreceptors.length) ? `Volunteer: ${entry.volunteerPreceptors.join(", ")}\n` : "") +
+    partText;
 
-  const text = lines.join("\n");
-
-  if (navigator.share && entry.photos && entry.photos.length) {
+  const files = [];
+  for (const p of (entry.photos || []).slice(0, 5)) {
     try {
-      const files = [];
-      for (let i = 0; i < Math.min(2, entry.photos.length); i++) {
-        const p = entry.photos[i];
-        const bin = atob(p.base64);
-        const arr = new Uint8Array(bin.length);
-        for (let j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
-        const mime = p.mimeType || (p.isPdf ? "application/pdf" : "image/jpeg");
-        const ext = p.isPdf ? "pdf" : "jpg";
-        files.push(new File([arr], `photo_${i + 1}.${ext}`, { type: mime }));
-      }
-      if (navigator.canShare && navigator.canShare({ files })) {
-        await navigator.share({ text, files });
-        return;
-      }
+      const blob = await (await fetch(p.dataUrl)).blob();
+      files.push(new File([blob], p.name, { type: p.mime || "image/jpeg" }));
     } catch (e) {}
   }
-
+  if (navigator.share && files.length && navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ text, files }); return; } catch (e) {}
+  }
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 }
 
-function xmlEsc_(v) {
-  return String(v === null || v === undefined ? "" : v)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-}
-
-function colLetter_(n) {
-  let s = "";
-  while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
-  return s;
-}
-
-function buildXlsxBytes_(rows) {
-  let sheetRowsXml = "";
-  for (let r = 0; r < rows.length; r++) {
-    const row = rows[r];
-    let cellsXml = "";
-    for (let c = 0; c < row.length; c++) {
-      const val = row[c];
-      if (val === "" || val === null || val === undefined) continue;
-      const ref = colLetter_(c + 1) + (r + 1);
-      if (typeof val === "number" && !isNaN(val)) {
-        cellsXml += `<c r="${ref}"><v>${val}</v></c>`;
-      } else {
-        cellsXml += `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc_(val)}</t></is></c>`;
-      }
-    }
-    sheetRowsXml += `<row r="${r + 1}">${cellsXml}</row>`;
-  }
-
-  const enc = new TextEncoder();
-  const files = [
-    {
-      name: "[Content_Types].xml",
-      bytes: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
-  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-</Types>`)
-    },
-    {
-      name: "_rels/.rels",
-      bytes: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
-</Relationships>`)
-    },
-    {
-      name: "xl/workbook.xml",
-      bytes: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <sheets><sheet name="Attendance" sheetId="1" r:id="rId1"/></sheets>
-</workbook>`)
-    },
-    {
-      name: "xl/_rels/workbook.xml.rels",
-      bytes: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-</Relationships>`)
-    },
-    {
-      name: "xl/worksheets/sheet1.xml",
-      bytes: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <sheetData>${sheetRowsXml}</sheetData>
-</worksheet>`)
-    }
-  ];
-  return buildUncompressedZip(files);
-}
-
-function downloadZipPack(entry) {
+function downloadExcelCsv(entry) {
   if (!entry) return;
-  const sType = entry.sessionType || "";
-  const isSimpleSatsang = (sType === "Sunday Satsang" || sType === "Wednesday Satsang");
-  const dateStr = formatIndianDate(entry.dateIso);
-
-  const rows = [];
-  rows.push(["Date", dateStr, "", "Others Total", Number(entry.totalAbhyasi || 0)]);
-  rows.push(["Center", entry.center || "-", "", "Session Type", sType]);
-  rows.push(["Session Trainer", entry.preceptor || "-", "", "Session Time", entry.sessionTime || "-"]);
-
-  if (!isSimpleSatsang) {
-    rows.push(["Coordinator Name", entry.coordinatorName || "-", "", "Volunteer Name", (entry.volunteerPreceptors || []).join(", ") || "-"]);
-    rows.push(["Meditation Place", entry.meditationPlace || "-", "", "Pin Code", entry.placePinCode || "-"]);
-    rows.push(["1st Day Attendance", entry.day1 || 0, "2nd Day Attendance", entry.day2 || 0, "3rd Day Attendance: " + (entry.day3 || 0)]);
-  }
-
-  rows.push([]);
-  rows.push(["S.No.", "Abhyasi Name", "ID Number", "Category"]);
-
-  let sno = 1;
-  (entry.presentList || []).forEach(item => {
-    const str = String(item || "").trim();
-    const parts = str.split(" - ");
-    let idVal = "", nameVal = str;
-    if (parts.length >= 2) {
-      idVal = parts[0].trim();
-      nameVal = parts.slice(1).join(" - ").trim();
-    }
-    rows.push([sno++, nameVal, idVal, "Regular"]);
+  const rows = [
+    ["Date", formatIndianDate(entry.dateIso)],
+    ["Session", entry.sessionType || ""],
+    ["Center", entry.center || ""],
+    ["Meditation Place", entry.meditationPlace || ""],
+    ["Preceptor", entry.preceptor || ""],
+    ["Coordinator", entry.coordinatorName || ""],
+    ["Volunteer", (entry.volunteerPreceptors || []).join(", ")],
+    ["I Day", entry.day1 || ""],
+    ["II Day", entry.day2 || ""],
+    ["III Day", entry.day3 || ""],
+    ["Total Participants", entry.totalAbhyasi || 0],
+    [],
+    ["S.No", "Name", "ID"]
+  ];
+  const seen = new Set();
+  const addPerson = (name, id) => {
+    const k = (name || "").trim().toLowerCase();
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    rows.push([seen.size, name.trim(), id || ""]);
+  };
+  if (entry.preceptor) addPerson(entry.preceptor, "");
+  if (entry.coordinatorName) entry.coordinatorName.split(",").forEach(n => addPerson(n, ""));
+  (entry.volunteerPreceptors || []).forEach(v => addPerson(v.replace(/\s*\(.*?\)\s*$/, ""), ""));
+  (entry.presentList || []).forEach(p => {
+    const parts = p.split(" - ");
+    if (parts.length > 1) addPerson(parts.slice(1).join(" - "), parts[0]);
+    else addPerson(p, "");
   });
+  (entry.newAbhyasis || []).forEach(n => addPerson(n, "New"));
 
-  (entry.newAbhyasis || []).forEach(newItem => {
-    const str = String(newItem || "").trim();
-    if (!str) return;
-    const parts = str.split(" - ");
-    let idVal = "", nameVal = str;
-    if (parts.length >= 2) {
-      idVal = parts[0].trim();
-      nameVal = parts.slice(1).join(" - ").trim();
-    }
-    rows.push([sno++, nameVal, idVal, "New"]);
-  });
-
-  const xlsxBlob = buildXlsxBytes_(rows);
-  const safeCenter = (entry.center || "Center").replace(/[^a-zA-Z0-9_-]/g, "_");
-  const xlsxName = `Attendance_${safeCenter}_${dateStr}.xlsx`;
-
-  const url = URL.createObjectURL(new Blob([xlsxBlob], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-  }));
+  const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = xlsxName;
+  a.download = `Attendance_${(entry.center || "Center").replace(/\s+/g,"_")}_${formatIndianDate(entry.dateIso)}.csv`;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2500);
-}
-
-function buildUncompressedZip(files) {
-  const parts = [], central = []; let offset = 0;
-  const crcTable = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); return c >>> 0; });
-  const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  for (const f of files) {
-    const nameB = new TextEncoder().encode(f.name), crc = crc32(f.bytes);
-    const lh = new Uint8Array(30 + nameB.length), dv = new DataView(lh.buffer);
-    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint32(14, crc, true);
-    dv.setUint32(18, f.bytes.length, true); dv.setUint32(22, f.bytes.length, true); dv.setUint16(26, nameB.length, true);
-    lh.set(nameB, 30); parts.push(lh, f.bytes);
-    const ch = new Uint8Array(46 + nameB.length), cdv = new DataView(ch.buffer);
-    cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true); cdv.setUint32(16, crc, true);
-    cdv.setUint32(20, f.bytes.length, true); cdv.setUint32(24, f.bytes.length, true); cdv.setUint16(28, nameB.length, true); cdv.setUint32(42, offset, true);
-    ch.set(nameB, 46); central.push(ch); offset += lh.length + f.bytes.length;
-  }
-  const cSize = central.reduce((s, a) => s + a.length, 0), eocd = new Uint8Array(22), edv = new DataView(eocd.buffer);
-  edv.setUint32(0, 0x06054b50, true); edv.setUint16(8, files.length, true); edv.setUint16(10, files.length, true);
-  edv.setUint32(12, cSize, true); edv.setUint32(16, offset, true);
-  return new Blob([...parts, ...central, eocd], { type: "application/zip" });
-}
-
-function downloadReminderICS() {
-  const now = new Date(), until = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
-  const fmtUntil = until.getUTCFullYear() + String(until.getUTCMonth()+1).padStart(2,"0") + String(until.getUTCDate()).padStart(2,"0") + "T235959Z";
-  const nextDayStr = (tDay, hh, mm) => {
-    const d = new Date(); d.setDate(d.getDate() + ((tDay + 7 - d.getDay()) % 7 || 7));
-    return d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0") + "T" + hh + mm + "00";
-  };
-  const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Meditation//Attendance//HI",
-    "BEGIN:VEVENT", "SUMMARY:Sunday Attendance Reminder", "DESCRIPTION:Attendance bharein: " + window.location.href,
-    "DTSTART;TZID=Asia/Kolkata:" + nextDayStr(0, "08", "00"), "DTEND;TZID=Asia/Kolkata:" + nextDayStr(0, "08", "15"),
-    "RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=" + fmtUntil, "END:VEVENT",
-    "BEGIN:VEVENT", "SUMMARY:Wednesday Attendance Reminder", "DESCRIPTION:Attendance bharein: " + window.location.href,
-    "DTSTART;TZID=Asia/Kolkata:" + nextDayStr(3, "18", "15"), "DTEND;TZID=Asia/Kolkata:" + nextDayStr(3, "18", "30"),
-    "RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=" + fmtUntil, "END:VEVENT", "END:VCALENDAR"
-  ].join("\r\n");
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-  const a = document.createElement("a"); a.href = url; a.download = "Meditation_Attendance_Reminder.ics"; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// === HELPERS ===
+function closeModal(id) { document.getElementById(id).style.display = "none"; }
+function formatIndianDate(iso) { if (!iso) return ""; const p = iso.split("-"); return `${p[2]}-${p[1]}-${p[0]}`; }
+function maskId(id) {
+  const s = String(id || "").trim();
+  if (s.length <= 3) return s;
+  if (s.length <= 5) return s.slice(0, 2) + "**" + s.slice(-2);
+  return s.slice(0, 2) + "****" + s.slice(-3);
+}
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function jsEsc(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 </script>
 </body>
