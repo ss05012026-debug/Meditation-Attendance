@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF6EE"/>
+      <stop offset="55%" stop-color="#EFE7D6"/>
+      <stop offset="100%" stop-color="#E7F0E4"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF5" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#F7DFA8" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#F7DFA8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fadeLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FAF6EE" stop-opacity="0.98"/>
+      <stop offset="45%" stop-color="#FAF6EE" stop-opacity="0.90"/>
+      <stop offset="66%" stop-color="#FAF6EE" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FAF6EE" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="510" cy="210" r="140" fill="url(#sun)"/>
+  <circle cx="510" cy="210" r="34" fill="#FFFDF5" opacity="0.9"/>
+  <path d="M320,330 Q470,275 610,315 T800,305 L800,450 L320,450 Z" fill="#C9DEC4" opacity="0.75"/>
+  <path d="M360,360 Q540,320 710,350 L800,340 L800,450 L360,450 Z" fill="#A9C8A4" opacity="0.7"/>
+  <path d="M510,450 Q575,380 560,330 Q595,380 565,450 Z" fill="#E8D8B8" opacity="0.85"/>
+  <!-- Peaceful Ashram Pavilion -->
+  <g transform="translate(555,245)" opacity="0.88">
+    <polygon points="0,35 55,0 110,35" fill="#BA934B" opacity="0.8"/>
+    <rect x="14" y="35" width="8" height="48" fill="#B58938" opacity="0.7"/>
+    <rect x="88" y="35" width="8" height="48" fill="#B58938" opacity="0.7"/>
+    <rect x="4" y="80" width="102" height="10" rx="3" fill="#D5C2A1"/>
+  </g>
+  <!-- Serene Tree Silhouette -->
+  <g transform="translate(685,120)" opacity="0.85">
+    <path d="M35,235 Q38,150 28,90 Q48,145 48,235 Z" fill="#7D6249"/>
+    <ellipse cx="25" cy="70" rx="75" ry="52" fill="#759E78" opacity="0.72"/>
+    <ellipse cx="68" cy="95" rx="58" ry="42" fill="#5E8C61" opacity="0.65"/>
+  </g>
+  <rect width="800" height="450" fill="url(#fadeLeft)"/>
+</svg>
